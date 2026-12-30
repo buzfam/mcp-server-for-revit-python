@@ -6,6 +6,53 @@ do upstream aparecem só como "Sincronizado com upstream `<sha>`".
 
 ## [Unreleased]
 
+### Alterado
+- **45 → 39 tools: cinco grupos de tools duplicadas foram fundidos** (só nos wrappers;
+  as rotas do Revit não mudaram). Os nomes antigos deixaram de existir: atualize regras
+  de permissão e `CLAUDE.md` de projetos que os citam.
+  - `create_floors_from_rooms` + `create_ceilings_from_rooms` →
+    `create_floors_ceilings_from_rooms(kind="floor"|"ceiling")` (`floor_type`/`ceiling_type`
+    viraram `type_name`; `offset_m` só para piso, `height_m` só para forro).
+  - `clear_colors` → `color_splash(clear=true)`.
+  - `get_current_view_info` → `list_revit_views` (traz a vista ativa por padrão e ganhou
+    `view_type`, `contains` e `limit`; a lista vem em `views`).
+  - `list_levels` e `list_family_categories` → `get_revit_model_info(include=["levels",
+    "family_categories"])`.
+  - `list_revit_installations` → `get_revit_status(include_installations=true)`, que
+    devolve as instalações mesmo com o Revit fechado.
+
+### Adicionado
+- **A documentação das tools agora chega ao modelo.** Antes, a descrição pública era
+  só a frase de `tools/catalog.py` e nenhum parâmetro tinha descrição: o modelo não via
+  o formato dos itens (ex.: `{"start": [0, 0], "end": [5, 0]}` em metros), o fluxo do
+  `dry_run` nem "chame X antes". Agora `tools/registration.py` publica a frase do
+  catálogo + o corpo da docstring, e a seção `Args:` vira a `description` de cada
+  parâmetro (181 parâmetros). As definições passaram de ~29 mil para ~76 mil
+  caracteres (~7,3k → ~19k tokens); no Claude Code só os nomes carregam no início.
+- **Instruções do servidor** (`tools/instructions.py`): o índice que o cliente recebe
+  ao conectar, com por onde começar, ler antes de escrever, o fluxo `dry_run` →
+  aprovação, os fluxos comuns e o aviso do Revit em português. Teste confere o limite
+  de 4.096 caracteres do Claude Code e que toda tool citada existe.
+- **Annotations no manifest e testadas**: o manifest grava `readOnlyHint`,
+  `destructiveHint` e `openWorldHint` de cada tool, e o `--check` falha se mudarem.
+  `tests/unit/test_tool_annotations.py` fixa as 22 tools de leitura e as 7 que acessam
+  fora do Revit e barra tool com nome de escrita marcada como leitura.
+- **Bateria de escolha de tools** (`scripts/eval_tool_selection.py`,
+  `evals/tool_selection_cases.json`, 42 pedidos em português): mede se o modelo
+  escolhe a tool certa e monta argumentos válidos. Roda pela API ou pelo `claude -p`
+  (assinatura, sem chave) contra um servidor falso que não toca o Revit. Base para
+  reorganizar as tools com número na mão. Ver `evals/README.md`.
+
+### Segurança
+- **`launch_revit` é recusado no modo remoto.** Iniciar o Revit não tem diálogo de
+  aprovação no PC, e a tool checava `file_path` no disco antes de tudo (dava para
+  sondar se um arquivo existe). Agora, com o servidor acessível pela rede, ela recusa
+  antes de qualquer acesso ao disco. O relatório de instalações continua liberado.
+  Falta validar num Windows.
+- **`open_document` e o "Salvar como" de `save_document` são recusados no modo remoto.**
+  Um cliente pela rede não escolhe arquivos no PC (o diálogo do Revit some com "Permitir
+  tudo até fechar o Revit"). Salvar no lugar continua liberado. Mesmo padrão do CSV.
+
 ### Corrigido
 - **Ambiente por contorno (`create_rooms` com `boundary`) saía com área 0** no Revit 2024:
   as linhas separadoras só limitam ambientes depois que a transação é gravada. Agora

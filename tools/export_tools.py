@@ -74,9 +74,10 @@ def register_export_tools(mcp, revit_get, revit_post):
         ctx: Context = None,
     ) -> str:
         """
-        List the rooms of the model with number, name, level, area (m²),
-        perimeter (m), volume (m³, only when volume computation is on) and
-        status, as JSON or CSV.
+        List the rooms of the model as JSON or CSV.
+
+        Units: area in m², perimeter in m, volume in m³ (only when volume
+        computation is on).
 
         status is "placed", "unplaced" (deleted from the plan but still in the
         model) or "not_enclosed" (placed but with zero area). counts and

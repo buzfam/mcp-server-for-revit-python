@@ -260,7 +260,11 @@ async def test_runtime_manifest_and_unpaired_tool_surface(monkeypatch, tmp_path)
     assert manifest == json.loads((ROOT / "mcp-tool-manifest.json").read_text(encoding="utf-8"))
     assert {tool["name"] for tool in manifest["tools"]} == set(TOOL_DESCRIPTIONS)
     # Local discovery never accesses the registry before consent.
-    response = await mcp.call_tool("list_revit_installations", {})
+    import tools.launch_tools as launch_tools
+    def no_registry_before_pairing():
+        raise AssertionError("installations scanned before pairing")
+    monkeypatch.setattr(launch_tools, "_find_revit_installations", no_registry_before_pairing)
+    response = await mcp.call_tool("get_revit_status", {"include_installations": True})
     content = response[0] if isinstance(response, tuple) else response
     assert "MCP > Bridge" in content[0].text
 

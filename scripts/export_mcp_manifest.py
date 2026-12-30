@@ -11,6 +11,51 @@ import anyio
 from mcp.types import LATEST_PROTOCOL_VERSION
 from main import mcp
 
+# MCP ToolAnnotations hints recorded per tool, in this fixed order. Clients use
+# readOnlyHint to auto-approve calls, so a change here must show up in --check.
+ANNOTATION_HINTS = ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint")
+
+
+def tool_annotations(tool):
+    """Return the tool's hints as a stable dict (unset hints are omitted)."""
+    annotations = getattr(tool, "annotations", None)
+    if annotations is None:
+        return {}
+    result = {}
+    for hint in ANNOTATION_HINTS:
+        value = getattr(annotations, hint, None)
+        if value is not None:
+            result[hint] = value
+    return result
+
+
+def tool_entry(tool):
+    return {"name": tool.name, "description": tool.description,
+            "annotations": tool_annotations(tool)}
+
+
+def manifest_differences(expected, actual):
+    """List human-readable differences between two manifests (empty = match)."""
+    differences = []
+    expected_tools = {tool["name"]: tool for tool in expected.get("tools", [])}
+    actual_tools = {tool["name"]: tool for tool in actual.get("tools", [])}
+    for name in sorted(set(expected_tools) - set(actual_tools)):
+        differences.append("tool only in the file: {}".format(name))
+    for name in sorted(set(actual_tools) - set(expected_tools)):
+        differences.append("tool not in the file: {}".format(name))
+    for name in sorted(set(expected_tools) & set(actual_tools)):
+        before, after = expected_tools[name], actual_tools[name]
+        for key in sorted(set(before) | set(after)):
+            if before.get(key) != after.get(key):
+                differences.append("{}.{}: {!r} != {!r}".format(
+                    name, key, before.get(key), after.get(key)))
+    for key in sorted(set(expected) | set(actual)):
+        if key != "tools" and expected.get(key) != actual.get(key):
+            differences.append("{} differs".format(key))
+    if not differences and expected != actual:
+        differences.append("tool order differs")
+    return differences
+
 
 async def build_manifest():
     tools = await mcp.list_tools()
@@ -22,8 +67,7 @@ async def build_manifest():
         "app_model": "A",
         "mcp_spec_version": LATEST_PROTOCOL_VERSION,
         "server": {"name": mcp.name, "transport": "stdio"},
-        "tools": [{"name": tool.name, "description": tool.description}
-                  for tool in sorted(tools, key=lambda item: item.name)],
+        "tools": [tool_entry(tool) for tool in sorted(tools, key=lambda item: item.name)],
         "resources": [item.model_dump(mode="json", exclude_none=True)
                       for item in resources + templates],
         "prompts": [item.model_dump(mode="json", exclude_none=True)
@@ -68,8 +112,12 @@ def main():
     args = parser.parse_args()
     manifest = anyio.run(build_manifest)
     if args.check:
-        if json.loads(args.output.read_text(encoding="utf-8")) != manifest:
-            raise SystemExit("Manifest does not match the registered MCP inventory.")
+        differences = manifest_differences(
+            json.loads(args.output.read_text(encoding="utf-8")), manifest)
+        if differences:
+            raise SystemExit("Manifest does not match the registered MCP inventory "
+                             "(regenerate it with scripts/export_mcp_manifest.py):\n  "
+                             + "\n  ".join(differences))
         print("Manifest matches {} tools, {} resources and {} prompts.".format(
             len(manifest["tools"]), len(manifest["resources"]), len(manifest["prompts"])))
     else:

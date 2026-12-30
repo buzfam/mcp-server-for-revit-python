@@ -24,5 +24,7 @@ async def test_stdio_inventory_and_unpaired_refusal(tmp_path):
                 (tool["name"], tool["description"]) for tool in manifest["tools"])
             assert (await session.list_resources()).resources == []
             assert (await session.list_prompts()).prompts == []
-            result = await session.call_tool("list_revit_installations", {})
+            # Unpaired: refused before Revit or the local registry is touched.
+            result = await session.call_tool("get_revit_status",
+                                             {"include_installations": True})
             assert "MCP > Bridge" in result.content[0].text

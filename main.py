@@ -11,6 +11,7 @@ import json
 from typing import Optional, Dict, Any, Union
 from revit_mcp.pairing import authorization_body, validate_request
 from tools.http_security import PairingMiddleware
+from tools.instructions import SERVER_INSTRUCTIONS
 from tools.remote_access import (
     LOOPBACK_HOSTS,
     RemoteAccessError,
@@ -23,8 +24,9 @@ from tools.remote_access import (
 # Create a generic MCP server for interacting with Revit
 # Use stateless_http=True and json_response=True for better compatibility
 mcp = FastMCP(
-    "Revit MCP Server", 
-    host="127.0.0.1", 
+    "Revit MCP Server",
+    instructions=SERVER_INSTRUCTIONS,
+    host="127.0.0.1",
     port=8000,
     stateless_http=True,
     json_response=True
@@ -238,6 +240,12 @@ def main(argv=None):
         # Remote clients must not read files on this PC through the CSV import.
         from tools.csv_import_tools import set_remote_mode
         set_remote_mode(True)
+        # Nor start Revit on this PC: launch_revit has no approval dialog.
+        from tools.launch_tools import set_remote_mode as set_launch_remote_mode
+        set_launch_remote_mode(True)
+        # Nor choose files on this PC for open_document / Save As.
+        from tools.document_tools import set_remote_mode as set_document_remote_mode
+        set_document_remote_mode(True)
         try:
             get_remote_token()
         except RemoteAccessError as error:

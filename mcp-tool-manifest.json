@@ -9,183 +9,354 @@
   "tools": [
     {
       "name": "apply_view_template",
-      "description": "Applies a view template to many views chosen by name, id or view type in one all-or-nothing transaction after review in Revit; dry_run (default) only previews before/after templates."
+      "description": "Applies a view template to many views chosen by name, id or view type in one all-or-nothing transaction after review in Revit; dry_run (default) only previews before/after templates.\n\nChoose the views either by name/element id (views) or by type\n(view_type, e.g. \"FloorPlan\", \"CeilingPlan\", \"Section\", \"Elevation\",\n\"ThreeD\"; at most 200 matching views). Templates themselves and views\nthat cannot take this template (different view type) are reported as\nerrors and nothing is applied.\n\nCall with dry_run=true (the default) first: it reports the template\nname before and after for each view WITHOUT changing the model. Show\nthat plan to the user, then call again with dry_run=false. The real run\nasks for approval in Revit once and is a single undo step.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     },
     {
       "name": "audit_template",
-      "description": "Audits the open project or template against the office checklist (browser, levels, phases, view templates, filters, views, line styles, annotation types, families, parameters, materials, schedules, sheets, export settings, naming) and previews purgeable items."
+      "description": "Audits the open project or template against the office checklist (browser, levels, phases, view templates, filters, views, line styles, annotation types, families, parameters, materials, schedules, sheets, export settings, naming) and previews purgeable items.\n\nReturns JSON with one entry per section, each with count, unused_count,\nitems (capped by limit, unused items first) and truncated:\nbrowser_organization, levels_grids (elevation in m, plan views),\nphases (order, phase filters and their presentation), view_templates\n(views using each), filters (views/templates using each), views (type,\nscale, template, on sheet), line_styles (weight, colour, pattern, line\nand fill patterns), annotation_types (dimension, text, tag/symbol\ntypes), families (instances per family, by category),\nshared_parameters (GUID, bound categories), project_parameters,\nmaterials, schedules, sheets (title block per sheet, title block\nusage), export_settings (DWG/PDF/print setups) and purge_preview (what\nRevit's Purge Unused would remove, plus unused templates and filters).\n\"checklist\" maps the 19 checklist items to sections and says what must\nbe checked by eye (\"conferir a olho\").\n\n\"unused\" comes from Revit's Purge Unused list when available (Revit\n2024+), otherwise from placed instance counts; each section states its\nunused_rule. Large models can take minutes: after about 4 minutes the\nremaining sections are skipped (listed in section_errors and\ntime_budget.skipped_sections); call again with only those sections.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "bulk_set_parameters",
-      "description": "Sets parameter values on many elements in one all-or-nothing transaction after review in Revit; repeated changes are merged and numbers can be normalized to the project's decimal symbol; dry_run (default) only validates and previews."
+      "description": "Sets parameter values on many elements in one all-or-nothing transaction after review in Revit; repeated changes are merged and numbers can be normalized to the project's decimal symbol; dry_run (default) only validates and previews.\n\nWorkflow: call get_element_parameters first to learn exact parameter\nnames, storage types and whether they are editable. Then call this\ntool with dry_run=true (the default): it validates every change and\nreturns before/after values WITHOUT changing the model. Show that plan\nto the user, and only then call again with dry_run=false. The real run\nasks for approval in Revit once for the whole batch and is a single\nundo step.\n\n\"parameter\" is the name shown in Revit, which follows the Revit language\n(e.g. \"Comentários\" in Portuguese), or the \"builtin\" value reported by\nget_element_parameters (e.g. \"ALL_MODEL_INSTANCE_COMMENTS\"), which works\nin any language. Prefer \"builtin\" when it is not null.\n\nIf any change is invalid or rejected, nothing is applied and \"errors\"\nlists the index, element and reason of each problem.\n\nValues:\n    - Text parameters: any string.\n    - Integer parameters: whole number; Yes/No parameters also accept\n      true/false, yes/no, sim/não, 1/0.\n    - Length, area and other numeric parameters: text in the project's\n      units, e.g. \"110 cm\", \"2.40\", \"3' 6\"\". Prefer the same format\n      as the parameter's \"display\" value.\n    - Element reference (ElementId) parameters are not supported yet.\n    - Empty text (\"\") clears text parameters; for other parameters it\n      is skipped and listed in \"warnings\".\n\nChanges that hit the same parameter of the same element (or the same\ntype, with use_type) are applied once when the values match (listed\nin \"collapsed\") and rejected when they differ.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     },
     {
       "name": "check_render_materials",
-      "description": "Checks render materials before exporting to Lumion: name pattern, duplicate names, generic materials shared by families, single-material furniture and geometry left with the category material."
+      "description": "Checks render materials before exporting to Lumion: name pattern, duplicate names, generic materials shared by families, single-material furniture and geometry left with the category material.\n\nGoal: one distinct, well-named material per finish, really applied\nto the geometry.\n\nRules (problem \"rule\" field):\n- name_pattern: material name does not match the pattern (default\n  OBJETO_MATERIAL_PARTE_NN, e.g. POLTRONA_TECIDO_ASSENTO_01; accents\n  are ignored, uppercase required).\n- duplicate_names: names equal once case/accents/spaces/underscores\n  are ignored (\"duplicate\", error) or that only differ in the\n  trailing number (\"similar\", review).\n- generic_shared: one material used by more than\n  max_families_per_material different families.\n- single_material (review): a furniture-like family type with several\n  geometry pieces but fewer than min_materials_per_family materials.\n- category_material_only: the geometry only gets the category\n  material, so the finishes are not separated in the family.\n- no_material: no material at all (<By Category> and the category has\n  none).\nPainted faces (Paint tool) count as materials and are listed in\n\"painted\".\n\nMaterials are read per family type from one representative instance,\nincluding its nested shared families (their materials count for the\nparent; solids, meshes and nested families count as pieces). Types\nwhose geometry is only meshes (imported DWG/SKP/OBJ-like) get a\n\"note\" and are counted in summary.mesh_only_types.\nDefault categories: furniture, furniture systems, casework, generic\nmodels, plumbing fixtures, lighting fixtures, specialty equipment.\n\nResponse: summary (count per rule), problems [{rule, severity\n\"error\"|\"review\", material, family, type, category, element_id,\ndetail}], problems_total, truncated, types_checked, materials_checked.\nUse element_id with get_element_parameters to inspect a type.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "check_sheets",
-      "description": "Checks each sheet against the checklist of its sheet type before issuing (views, schedules, legends, scales, title block fields, revision) plus empty viewports and views off sheets."
-    },
-    {
-      "name": "clear_colors",
-      "description": "Removes view color overrides from elements in a category."
+      "description": "Checks each sheet against the checklist of its sheet type before issuing (views, schedules, legends, scales, title block fields, revision) plus empty viewports and views off sheets.\n\nEach sheet takes the FIRST checklist whose \"match\" fits it. A checklist:\n  {\"name\": \"Planta de layout\",\n   \"match\": {\"number_prefix\": \"A-1\", \"number_regex\": \"...\", \"name_regex\": \"layout\"},\n   \"required_views\": [{\"view_type\": \"FloorPlan\", \"name_regex\": \"layout\", \"min\": 1}],\n   \"required_schedules\": [\"esquadrias\"], \"required_legends\": [\"legenda.*layout\"],\n   \"allowed_scales\": [50, 100],\n   \"title_block_params\": [\"Desenhado por\", \"SHEET_ISSUE_DATE\"],\n   \"require_revision\": true, \"min_viewports\": 1, \"max_viewports\": 4,\n   \"manual\": [\"cotas conferidas\", \"notas gerais atualizadas\"]}\nAll keys except \"match\" are optional; every key given in \"match\" must fit\n(prefix is case-insensitive; regexes are case-insensitive searches, use\n^ and $ to anchor). view_type is a Revit ViewType name: FloorPlan,\nCeilingPlan, Section, Elevation, Detail, DraftingView, Legend, ThreeD,\nAreaPlan, EngineeringPlan. title_block_params are looked up on the sheet,\nthen its title block (instance, then type), then Project Information,\nby the name shown in Revit (Portuguese) or by BuiltInParameter name, and\nmust be non-empty. allowed_scales is not checked for perspective 3D views.\n\nGeneric checks (generic=true): sheet without views or schedules, sheet\nwithout title block, viewport whose plan/section/elevation/3D shows no\nmodel element (approximate; after about 60 s these checks stop and\nsummary.empty_check_skipped counts the viewports left unchecked), and\nviews not placed on any sheet (count by type plus up to unplaced_limit\nnames). Placeholder sheets are skipped.\n\nEach sheet returns status \"missing\" (something required is absent),\n\"review\" (scale out of the list, empty viewport, viewport count, or\nmanual items that only a person can verify: \"manual_checks\", conferir\na olho) or \"ok\", with problems [{check, detail}].",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "close_document",
-      "description": "Closes the active Revit document, optionally saving changes."
+      "description": "Closes the active Revit document, optionally saving changes.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     },
     {
       "name": "color_splash",
-      "description": "Applies view color overrides to elements grouped by a parameter value."
+      "description": "Applies or clears view color overrides on a category's elements, grouped by a parameter value, in the active view and views of the same type.\n\nElements with the same parameter value get the same color (graphic\noverrides by element). The overrides go to the active view AND to\nevery other non-template view of the same view type (e.g. all floor\nplans), not only the active one. clear=true removes the overrides of\nthat category the same way. Use list_category_parameters to find\nparameter names. Each call asks for approval in Revit and is one\nundo step.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     },
     {
-      "name": "create_ceilings_from_rooms",
-      "description": "Creates one ceiling per room on the room boundary at a given or room-top height, in the room's phase, in one all-or-nothing transaction after review in Revit; skips rooms that already have a ceiling; dry_run (default) only previews areas."
-    },
-    {
-      "name": "create_floors_from_rooms",
-      "description": "Creates one finish floor per room on the room boundary, in the room's phase, in one all-or-nothing transaction after review in Revit; skips rooms that already have a floor; dry_run (default) only previews areas."
+      "name": "create_floors_ceilings_from_rooms",
+      "description": "Creates one finish floor or one ceiling per room on the room boundary, in the room's phase, in one all-or-nothing transaction after review in Revit; skips rooms that already have one; dry_run (default) only previews areas.\n\nUse it so room_finishes and quantities_by_rule measure modeled floors\nand ceilings (ceilings also give the height for wall areas). One call\ncreates one kind: for floors and ceilings, call it twice.\n\nChoose the rooms with room_numbers (optionally with level), room_ids,\nor level alone (every placed room on that level); at most 200 rooms.\nRooms that cannot get one are listed in \"skipped\" with a reason:\nunplaced, not_enclosed, existing_floor / existing_ceiling (for floors,\none whose centre lies in the room and is not much bigger than it; a\nslab under several rooms does not count), invalid_boundary, not_found,\nnot_a_room, other_level, and for ceilings no_ceiling_height: without\nheight_m a ceiling goes at the room top only when the room's upper\nlimit is its own level and the top is at most 6 m above it. The\nremaining rooms are created all or nothing.\n\nWorkflow: call with dry_run=true (the default): Revit creates the\nelements inside a transaction and rolls it back, so the result shows\nthe real area of each one (area_m2) and Revit warnings WITHOUT changing\nthe model. Show that plan to the user, and only then call again with\ndry_run=false. The real run asks for approval in Revit once and is a\nsingle undo step. Pass the dry run's result count as expected_count.\nEach element is put in its room's phase (\"phase\"; \"phase_note\" if\nRevit did not allow it), and only elements that exist in that phase\ncount as existing.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     },
     {
       "name": "create_rooms",
-      "description": "Creates rooms at points or inside new room separation polygons (meters), with name, number and tags, and reports areas in m²; all or nothing after review in Revit; dry_run (default) only validates and previews."
+      "description": "Creates rooms at points or inside new room separation polygons (meters), with name, number and tags, and reports areas in m²; all or nothing after review in Revit; dry_run (default) only validates and previews.\n\nCoordinates are [x, y] in METERS in the Revit project's internal\ncoordinates (internal origin; X points east/right and Y north/up in an\nunrotated plan). Areas are returned in square meters (area_m2).\n\nEach room is either:\n    - {\"point\": [x, y]}: placed in the region enclosed by walls (or\n      room separation lines) around that point; or\n    - {\"boundary\": [[x, y], ...]}: new room separation lines are drawn\n      along the closed polygon (3+ points, do not repeat the first\n      point) and the room is placed at its centroid, or at \"point\"\n      when given (needed for concave shapes).\nOptional per room: \"name\", \"number\" (text), \"level\", \"tag\".\n\nA room whose point is not enclosed (area 0) or that falls where a room\nalready exists is an error, and then nothing is created.\n\nWorkflow: call with dry_run=true (the default): Revit creates the rooms\ninside a transaction and rolls it back, so the result shows the real\narea of each room WITHOUT changing the model. Show that plan to the\nuser, and only then call again with dry_run=false. The real run asks\nfor approval in Revit once for the whole batch and is a single undo step.\n\nTags are placed only when the active view is a floor plan of the\nroom's level; otherwise the result says the tag was skipped. A tag\nRevit refuses does not undo the room: the result says \"tag\": \"failed: ...\".",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     },
     {
       "name": "create_sheets",
-      "description": "Creates many sheets with a chosen or default title block in one all-or-nothing transaction after review in Revit; dry_run (default) only validates and previews."
+      "description": "Creates many sheets with a chosen or default title block in one all-or-nothing transaction after review in Revit; dry_run (default) only validates and previews.\n\nCall with dry_run=true (the default) first: it validates every sheet\ninside a transaction that is rolled back and reports what would be\ncreated, WITHOUT changing the model. Show that plan to the user, then\ncall again with dry_run=false. The real run asks for approval in Revit\nonce for the whole batch and is a single undo step.\n\nSheet numbers must be unique: a number that already exists in the\nmodel or repeats in the batch (case-insensitive) makes the whole call\nfail with an \"errors\" list (index, number, reason).",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     },
     {
       "name": "create_walls",
-      "description": "Creates straight walls from start/end points in meters on a level, with type, height or top level, in one all-or-nothing transaction after review in Revit; dry_run (default) only validates and previews."
+      "description": "Creates straight walls from start/end points in meters on a level, with type, height or top level, in one all-or-nothing transaction after review in Revit; dry_run (default) only validates and previews.\n\nCoordinates are [x, y] in METERS in the Revit project's internal\ncoordinates (internal origin; X points east/right and Y north/up in an\nunrotated plan). Heights are in meters too.\n\nWorkflow: call get_revit_model_info first if you need a level other than the\nlowest one. Then call this tool with dry_run=true (the default): Revit\ncreates the walls inside a transaction and rolls it back, so the result\nshows real problems (unknown type or level, Revit errors and warnings)\nWITHOUT changing the model. Show that plan to the user, and only then\ncall again with dry_run=false. The real run asks for approval in Revit\nonce for the whole batch and is a single undo step. It returns the new\nwall element_ids, which place_hosted_families accepts as wall_id.\n\nEach wall may override the batch-wide settings below with its own\n\"level\", \"height_m\", \"top_level\", \"wall_type\", \"structural\",\n\"location_line\" and \"join\". An item's own height_m or top_level wins\nover both batch-wide values.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     },
     {
       "name": "execute_revit_code",
-      "description": "Executes supplied IronPython code in Revit with the Windows user's permissions after review in Revit; code can access model data, files and network services."
+      "description": "Executes supplied IronPython code in Revit with the Windows user's permissions after review in Revit; code can access model data, files and network services.\n\nThe code has access to:\n- doc: The active Revit document\n- uidoc: The active UIDocument (use for UI operations like switching the active view)\n- DB: Revit API Database namespace\n- revit: pyRevit module\n- print: Function to output text (returned in response)\n\nNo transaction is opened automatically. Wrap model-modifying code yourself:\n    t = DB.Transaction(doc, \"My change\")\n    t.Start()\n    # ... modify model ...\n    t.Commit()\n\nFor UI operations that cannot run inside a transaction (e.g. switching the active view):\n    all_views = DB.FilteredElementCollector(doc).OfClass(DB.View).ToElements()\n    target = next((v for v in all_views if v.Name == \"Level 1\"), None)\n    if target:\n        uidoc.ActiveView = target\n\nTips:\n- Use getattr(element, 'Name', 'N/A') to safely access the Name property\n- Check elements exist before use: if element:\n- Use hasattr() for optional properties",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      }
     },
     {
       "name": "export_rooms",
-      "description": "Lists rooms with number, name, level, area, perimeter, volume and placement status, as JSON or CSV."
+      "description": "Lists rooms with number, name, level, area, perimeter, volume and placement status, as JSON or CSV.\n\nUnits: area in m², perimeter in m, volume in m³ (only when volume\ncomputation is on).\n\nstatus is \"placed\", \"unplaced\" (deleted from the plan but still in the\nmodel) or \"not_enclosed\" (placed but with zero area). counts and\ntotal_area_m2 summarize all matching rooms, not only the returned ones.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "export_schedule",
-      "description": "Reads a schedule's rows as JSON or CSV text."
+      "description": "Reads a schedule's rows as JSON or CSV text.\n\nUse list_revit_views to find schedule names (the \"schedules\" group).\nValues are the formatted cell texts, in the project's units. Blank\ngrouping rows are dropped. If the schedule is not found, \"available\"\nlists schedule names.\n\nResponse: columns + rows (format=\"json\") or csv (format=\"csv\"),\nreturned, body_rows and truncated (more rows than limit).",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "export_sheets_pdf",
-      "description": "Exports sheets (by number, sheet set or all) to PDF with Revit's native exporter, named by the office rule (project, sheet, revision, date), with an emissao.json issue manifest; replaces existing files only with a backup; dry run by default."
+      "description": "Exports sheets (by number, sheet set or all) to PDF with Revit's native exporter, named by the office rule (project, sheet, revision, date), with an emissao.json issue manifest; replaces existing files only with a backup; dry run by default.\n\nNeeds Revit 2022+. The model is not changed. check_sheets is a good\nstep before issuing.\n\nWorkflow: call with dry_run=true (the default) first. It returns the\nfolder, issued_at and the planned file names, marks files that\nalready exist (\"exists\") and lists skipped sheets, writing nothing.\nShow that plan to the user, then call again with dry_run=false\npassing the SAME folder and issued_at returned by the dry run. The\nreal run asks for approval in Revit.\n\nA real run exports at most 60 separate PDFs per call (combine=true:\none file, up to 200 sheets). If the call times out, Revit may still\nbe exporting: check the folder and emissao.json (or rerun the dry\nrun) before retrying.\n\noverwrite=true renames existing PDFs to <name>.pdf.bak-<stamp> first,\nrestoring them if that sheet fails. A file open in a PDF viewer stops\nthe call with nothing changed. Each run is appended to\nemissao_historico.jsonl.\n\nSheets: sheet numbers, OR a saved sheet set name, OR nothing for every\nnon-placeholder sheet (max 200). Unknown sheet numbers stop the call.\n\nFolder: default Documents\\RevitMCP\\Emissoes\\<project>\\<YYYY-MM-DD_HHMMSS>.\nA given folder must be an absolute path on a local drive (no network\nor mapped drives, no \"..\", no system folders); created when missing.\n\nFile names: name_pattern tokens {project_number} {project_name}\n{sheet_number} {sheet_name} {revision} {revision_date} {date}\n(YYYY-MM-DD). Forbidden characters become \"-\", an empty token drops\nthe separator before it, repeated names get \"_2\", \"_3\". With\ncombine=true sheet tokens are empty.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      }
     },
     {
       "name": "get_current_view_elements",
-      "description": "Lists elements visible in the active view, with optional level and location information."
-    },
-    {
-      "name": "get_current_view_info",
-      "description": "Reads the active view's properties and settings."
+      "description": "Lists elements visible in the active view, with optional level and location information.\n\nReturns per element: element_id, name, category, category_id.\nAlso returns category_counts (always for ALL elements, even if truncated).\n\nIf the response contains truncated=true, not all elements were returned.\nCheck total_elements vs returned_elements and increase limit if needed.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "get_element_parameters",
-      "description": "Reads instance and optionally type parameters of elements, with raw and display values and editability."
+      "description": "Reads instance and optionally type parameters of elements, with raw and display values and editability.\n\nEach parameter has: name, value (raw; lengths in feet), display (as\nshown in Revit, in project units), storage (String, Integer, Double,\nElementId), read_only, shared and builtin. Read \"display\" when talking\nto the user. IDs that do not exist are listed in not_found.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "get_revit_model_info",
-      "description": "Reads project metadata, element counts, rooms, views, sheets, warnings and linked-model information."
+      "description": "Reads project metadata, element counts, levels, rooms, views, sheets, warnings and linked-model information, optionally with level ids and loaded family categories.\n\nAlways returns project info, element counts by category, warnings,\nlevels (name and elevation in feet), rooms, view and sheet counts and\nlinked models. include adds detail from other read-only calls:\n\"levels\" adds each level's element id (and elevation in feet) as\n\"levels\"; \"family_categories\" adds the categories of loaded families\nwith their type counts as \"family_categories\". If an extra part fails,\nthe rest is returned with \"<part>_error\".",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "get_revit_status",
-      "description": "Reads bridge health and active document availability."
+      "description": "Reads bridge health and active document availability, and optionally the Revit versions installed on this PC.\n\nWith include_installations=true it also lists the Revit versions\ninstalled on this PC (year and Revit.exe path, read locally from the\nWindows registry and Program Files, without Revit), e.g. before\nlaunch_revit. Then the answer is JSON with \"revit_status\" (or\n\"revit_status_error\" when Revit is closed or not responding) and\n\"installations\"; the installations come back even if Revit is closed.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "get_revit_view",
-      "description": "Exports a named model view as a PNG image."
+      "description": "Exports a named model view as a PNG image.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "get_selected_elements",
-      "description": "Lists the elements currently selected by the user, with category, family, type and level."
+      "description": "Lists the elements currently selected by the user, with category, family, type and level.\n\nUse this when the user refers to \"these\", \"the selected elements\" or\n\"what I picked\". Returns element_id, name, category, family, type,\nlevel and view_specific per element. An empty selection is not an\nerror: total is 0.\n\nIf truncated=true, more elements are selected than were returned;\nincrease limit (max 1000) if needed.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "import_parameters_from_csv",
-      "description": "Writes parameter values from a spreadsheet (pasted CSV text or a .csv in the local import folder) to elements matched by element id or room number, through bulk_set_parameters; dry_run (default) only validates and previews."
+      "description": "Writes parameter values from a spreadsheet (pasted CSV text or a .csv in the local import folder) to elements matched by element id or room number, through bulk_set_parameters; dry_run (default) only validates and previews.\n\nOne row per element, one column per parameter. The first non-empty row\nis the header. This tool builds the changes and runs\nbulk_set_parameters: with dry_run=true (the default) nothing changes\nand you get before/after values to show the user; then call again\nwith dry_run=false, which asks for approval in Revit once and is a\nsingle undo step. At most 500 changes (rows x columns) per call:\nsplit bigger spreadsheets.\n\nMatching rows to elements:\n    - match_by=\"element_id\" (default): a column with Revit element ids\n      (header \"element_id\", \"id\" or key_column), e.g. the CSV from\n      export_rooms.\n    - match_by=\"room_number\": rooms by their number (header \"number\",\n      \"Número\" or key_column). A placed room wins over unplaced ones\n      with the same number; pass level when numbers repeat per level.\nSeveral rows for the same element are merged; the same parameter with\ndifferent values in two rows is an error.\n\nColumns: by default every other column is a parameter with the same\nname as its header (localized name like \"Comentários\", or a builtin\nname like \"ALL_MODEL_INSTANCE_COMMENTS\"). Use columns to rename\n({\"Acabamento piso\": \"Acabamento do piso\"}) or to pick only some\ncolumns, and ignore_columns to drop some. Empty cells are skipped\nunless set_empty=true (clears text parameters; ignored with a warning\nfor numeric ones).\n\nValues go as text, in the project's units (\"110 cm\", \"2,40\").\nnormalize_numbers (default true) lets Revit rewrite numbers of numeric\nparameters to the project's decimal symbol, so \"2,40\" and \"2.40\" both\nwork; text parameters are never changed.\n\nfile_path is a .csv inside the import folder of the computer running\nthis MCP server (REVIT_MCP_IMPORT_DIR, default\nDocuments/RevitMCP/Importar); a plain file name is looked up there.\nIt is not available when the server is used over the network: paste\ncsv_text instead.\n\nResponse: the bulk_set_parameters response (each result/error also has\nthe spreadsheet \"row\" and \"column\") plus import_report: delimiter,\nencoding, header_row, mapped_columns, ignored_columns, rows_read,\nrows_used, skipped rows with reason, collapsed duplicates, changes.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      }
     },
     {
       "name": "launch_revit",
-      "description": "Starts an installed Revit version, optionally opens a model file, and checks bridge readiness."
+      "description": "Starts an installed Revit version, optionally opens a model file, and checks bridge readiness.\n\nFinds installed Revit versions automatically. After launching, polls\nthe pyRevit Routes health endpoint until Revit is ready for MCP tools.\n\nFor workshared (central model) files, Revit will show its native\nworksharing dialog on open. Use the open_document tool after launch\nfor more control over worksharing options like detach from central.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      }
     },
     {
       "name": "list_category_parameters",
-      "description": "Lists element parameters and sample values for a category."
+      "description": "Lists element parameters and sample values for a category.\n\nThis tool helps you discover what parameters are available for coloring\nby listing all parameters found on elements in the specified category.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "list_families",
-      "description": "Lists loaded family types with optional name filtering."
-    },
-    {
-      "name": "list_family_categories",
-      "description": "Lists categories of loaded families."
-    },
-    {
-      "name": "list_levels",
-      "description": "Lists model levels and their elevations."
-    },
-    {
-      "name": "list_revit_installations",
-      "description": "Lists installed Revit versions and their executable locations."
+      "description": "Lists loaded family types with optional name filtering.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "list_revit_views",
-      "description": "Lists exportable model views grouped by view type."
+      "description": "Lists model views grouped by view type, filtered by type or name, and describes the active view.\n\nReturns JSON with \"current_view\" (the active view: name, id, type,\nscale, detail level, crop box, view family type, discipline, template\nstatus) and \"views\" (view names grouped by type), with \"total\" (views\nmatching the filters), \"returned\" and \"truncated\". Templates and\ninternal views are left out. If one part fails, the other is returned\nwith \"current_view_error\" or \"views_error\".",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "model_health_report",
-      "description": "Reads model health indicators: grouped warnings, imported CAD, in-place families, views off sheets, unused templates, links, groups and file size."
+      "description": "Reads model health indicators: grouped warnings, imported CAD, in-place families, views off sheets, unused templates, links, groups and file size.\n\nReturns: warnings grouped by type (most frequent first, with sample\nelement IDs), imported CAD (should usually be linked instead),\nin-place families by category, views not placed on sheets, unused view\ntemplates, Revit link status, model groups, design options, file size,\nand a \"flags\" list summarizing the problems found. Read-only.\n\nUse the sample element IDs with get_element_parameters to inspect the\noffending elements.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "open_document",
-      "description": "Opens a specified Revit document, optionally auditing or detaching it from central."
+      "description": "Opens a specified Revit document, optionally auditing or detaching it from central.\n\nSupports workshared (central) files with options to detach from\ncentral or audit the file on open.\n\nRefused when the server is reachable from the network (remote mode):\nsomeone at the PC must open the file.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      }
     },
     {
       "name": "phases_report",
-      "description": "Reads project phases, phase filters, element counts per created/demolished phase and views per phase."
+      "description": "Reads project phases, phase filters, element counts per created/demolished phase and views per phase.\n\nUse it before set_element_phases and to review a renovation plan\n(existing / demolish / new construction).\n\nResponse:\n    phases: in project order (id, name, sequence).\n    phase_filters: name and how each status is shown (new, existing,\n        demolished, temporary): \"by_category\", \"overridden\" or\n        \"not_displayed\".\n    combinations: count of model elements per (created_phase,\n        demolished_phase) pair, with status_in_last_phase (existing,\n        demolished, new, temporary, past) as seen in a view of the\n        last phase; with by_category, the top 10 categories of each.\n    views: views grouped by (phase, phase_filter) with counts; view\n        names listed up to `limit` in total (views_truncated).",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "place_family",
-      "description": "Places a loaded family instance at specified coordinates and sets requested properties."
+      "description": "Places a loaded family instance at specified coordinates and sets requested properties.\n\nCoordinates are Revit internal units (FEET), not meters, from the\ninternal origin. Family and type names must match exactly (use\nlist_families). For doors and windows in walls prefer\nplace_hosted_families (meters, picks the host wall).",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     },
     {
       "name": "place_hosted_families",
-      "description": "Places doors, windows or other wall-hosted families in walls by wall id and offset or nearest point (meters), with sill height and flips; all or nothing after review in Revit; dry_run (default) only validates and previews."
+      "description": "Places doors, windows or other wall-hosted families in walls by wall id and offset or nearest point (meters), with sill height and flips; all or nothing after review in Revit; dry_run (default) only validates and previews.\n\nCoordinates are [x, y] in METERS in the Revit project's internal\ncoordinates (internal origin; X points east/right and Y north/up in an\nunrotated plan). offset_m and sill_height_m are in meters too.\n\nEach instance needs \"family\" (family name, case-insensitive; \"type\" is\noptional, default the first type) and a position:\n    - {\"wall_id\": 123, \"offset_m\": 1.2}: distance from the wall's start\n      point along its location line; or\n    - {\"point\": [x, y]}: the nearest wall whose location line is within\n      0.5 m is used (optionally only walls on \"level\"), and the\n      instance goes to the closest point on it. If walls on several\n      levels are equally close (stacked floors), pass \"level\" or\n      wall_id; or\n    - {\"wall_id\": 123, \"point\": [x, y]}: that wall, closest point.\nOptional: \"sill_height_m\" (windows; without it the family's default\nsill is kept, and the result reports the sill applied), \"flip_hand\",\n\"flip_facing\". Each result reports the wall's level.\n\nUse list_families with contains=\"door\"/\"porta\" or \"window\"/\"janela\" to\nfind loaded family and type names. If no door or window family is\nloaded, the error says so: load one in Revit via Insert > Load Family.\n\nWorkflow: call with dry_run=true (the default): Revit places the\ninstances inside a transaction and rolls it back, so the result shows\nreal problems WITHOUT changing the model. Show that plan to the user,\nand only then call again with dry_run=false. The real run asks for\napproval in Revit once for the whole batch and is a single undo step.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     },
     {
       "name": "place_views_on_sheets",
-      "description": "Places many views and schedules on sheets at given or title-block-centred positions in one all-or-nothing transaction after review in Revit; dry_run (default) only validates and previews."
+      "description": "Places many views and schedules on sheets at given or title-block-centred positions in one all-or-nothing transaction after review in Revit; dry_run (default) only validates and previews.\n\nCall with dry_run=true (the default) first: it validates every\nplacement (sheet exists, view exists, view not already on a sheet) and\nreports the positions, WITHOUT changing the model. Show that plan to\nthe user, then call again with dry_run=false. The real run asks for\napproval in Revit once for the whole batch and is a single undo step.\nRevit warnings are returned in \"warnings\" instead of dialogs.\n\nA model view (plan, section, 3D...) can be on one sheet only; schedules\nand legends can go on several. Use list_revit_views to find view names;\nwhen two views share a name (e.g. floor plan and ceiling plan), pass\nview_id instead.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     },
     {
       "name": "quantities_by_rule",
-      "description": "Reads quantities by group (doors and windows, plumbing fixtures, walls, floors, ceilings, skirting, painting) for one phase, with the measurement rule on each line, as JSON or CSV."
+      "description": "Reads quantities by group (doors and windows, plumbing fixtures, walls, floors, ceilings, skirting, painting) for one phase, with the measurement rule on each line, as JSON or CSV.\n\nFor comparison with engineering budgets. Each line: group, item, measure, unit, quantity\n(+ quantity_with_waste when waste_percent > 0) and the rule used.\n\nGroups: \"esquadrias\" (doors/windows count per family, type and size,\nwith width × height and area), \"loucas_metais\" (plumbing fixtures\ncount per family/type), \"alvenaria\" (walls per type: length, gross\nand net area by the opening rule, volume), \"pisos\" and \"forros\"\n(modeled area per type), \"rodapes\" (skirting total) and \"pintura\"\n(net walls + ceilings, from the room finishes). Default: all.\n\nPhase: only elements New or Existing in the phase (default: last\nphase) and rooms of that phase; demolished elements are excluded.\nStacked walls are measured once (members skipped); structural floors\n(slabs) are left out of \"pisos\" and reported in notes.\n\nMeasurement rules (all optional; the response echoes the applied rules\nand a pt-BR criterion text for each value under \"rules\"):\n    deduct_openings: \"over_threshold\" (default: openings above the\n        threshold are deducted whole), \"excess_over_threshold\" (only\n        the area above the threshold is deducted, SINAPI/TCPO-like),\n        \"all\" or \"none\". Confirm the criterion with the office.\n    deduct_openings_over_m2: the threshold of both threshold modes\n        (default 2.0, a common Brazilian criterion; confirm with the office).\n    skirting_subtract_doors: subtract door widths from skirting (default true).\n    wall_height_m: fixed wall height for every room (default: modeled\n        ceiling height, else room height).\n    use_modeled_elements: use modeled floors/ceilings inside the room\n        (default true); otherwise the room area.\n    rounding: decimal places of the output (0-4, default 2).\n    waste_percent: losses, reported separately as quantity_with_waste (0-100, default 0).",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "renumber_elements",
-      "description": "Renumbers doors, windows, rooms, sheets or any category's Mark from a pattern (room, level, sequence tokens) in reading or current order, in one all-or-nothing transaction after review in Revit; room numbers are checked per phase; dry_run (default) only previews changed values."
+      "description": "Renumbers doors, windows, rooms, sheets or any category's Mark from a pattern (room, level, sequence tokens) in reading or current order, in one all-or-nothing transaction after review in Revit; room numbers are checked per phase; dry_run (default) only previews changed values.\n\nExamples:\n    - Doors by room: target=\"doors\", pattern=\"P-{room_number}-{seq:02}\",\n      group_by=\"room\" -> P-101-01, P-101-02, P-102-01...\n    - Windows per level: target=\"windows\", pattern=\"J{seq:02}\", group_by=\"level\".\n    - Rooms in sequence per level: target=\"rooms\", pattern=\"{seq}\",\n      start=101, level=\"Pavimento 1\".\n    - Sheets: target=\"sheets\", pattern=\"A-{seq}\", start=101,\n      element_ids=[...] keeps their current order (A-101..A-110).\n    - Any category's Mark: target=\"Mobiliário\" (or \"Furniture\"),\n      pattern=\"M{seq:03}\".\n\nWorkflow: call with dry_run=true (the default). It checks every element\nand runs the changes in a transaction that is rolled back, and returns\n\"results\" with before/after values. Show that list to the user, then\ncall again with dry_run=false; the real run asks for approval in Revit\nonce.\n\nPattern tokens: {seq} (the sequence; {seq:02} or {seq:03} pads with\nzeros), {prefix}, {level} (level name), {room_number}, {room_name}\n(for doors/windows: the room on the \"to\" side, else the \"from\" side;\nfor rooms: the room itself). Phase used: the phase argument, else the\nview's phase, else the last phase (for doors/windows without a room\nthere, also the element's creation phase); returned as \"phase\".\nThe pattern must contain {seq}.\n\nOrder: \"location\" (default; plan reading order: by level, then rows\nfrom top to bottom, left to right), \"current\" (natural order of the\ncurrent values, \"A-2\" before \"A-10\"; default for sheets) or \"id\".\ngroup_by \"room\" or \"level\" restarts the sequence in each group.\n\nSheet and room numbers must be unique (room numbers within the phase:\nonly rooms of that phase are renumbered and compared): a new value\nalready used outside the batch is an error, while swapping numbers\ninside the batch (A-101 <-> A-102) works. For Mark, repeats outside the\nbatch are only warnings. Unplaced rooms, rooms of other phases and\nplaceholder sheets are skipped; elements inside model groups are\nerrors. At most 200 elements per call: filter by level, view or\nelement_ids. \"results\" lists only the elements that change; the rest\nare counted in \"unchanged\".",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     },
     {
       "name": "room_finishes",
-      "description": "Reads per-room finish quantities (floor, ceiling, gross and net wall area, skirting, painting) for one phase (new and existing, demolished excluded), with the measurement rule behind each value."
+      "description": "Reads per-room finish quantities (floor, ceiling, gross and net wall area, skirting, painting) for one phase (new and existing, demolished excluded), with the measurement rule behind each value.\n\nEach value comes with the rule and source used: floor area (m², modeled floors or room area), ceiling area (m²),\nwall area for painting/covering gross and net (m², finish boundary\nlength × height, minus door/window openings by rule), skirting (m,\nwall boundary minus door widths) and painting (m², net walls + ceiling).\n\nOnly placed rooms of the phase are measured; \"skipped\" counts unplaced,\nnot enclosed and other-phase rooms. Room separation lines and curtain\nwalls do not count as wall (curtain length reported apart). Openings\nare the New/Existing doors/windows of the phase whose FromRoom/ToRoom\nis the room; demolished ones are excluded. Structural floors (slabs)\nare not finish floors.\nNever quote a number without its rule (rules.criteria).\n\nMeasurement rules (all optional; the response echoes the applied rules\nand a pt-BR criterion text for each value under \"rules\"):\n    deduct_openings: \"over_threshold\" (default: openings above the\n        threshold are deducted whole), \"excess_over_threshold\" (only\n        the area above the threshold is deducted, SINAPI/TCPO-like),\n        \"all\" or \"none\". Confirm the criterion with the office.\n    deduct_openings_over_m2: the threshold of both threshold modes\n        (default 2.0, a common Brazilian criterion; confirm with the office).\n    skirting_subtract_doors: subtract door widths from skirting (default true).\n    wall_height_m: fixed wall height for every room (default: modeled\n        ceiling height, else room height).\n    use_modeled_elements: use modeled floors/ceilings inside the room\n        (default true); otherwise the room area.\n    rounding: decimal places of the output (0-4, default 2).\n    waste_percent: losses, reported separately as quantity_with_waste (0-100, default 0).",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
     },
     {
       "name": "save_document",
-      "description": "Saves the active document in place or to a specified new file."
+      "description": "Saves the active document in place or to a specified new file.\n\nIf file_path is omitted, saves the document in place.\nIf file_path is provided, performs a Save As to the new location.\nIn remote mode (server reachable from the network) only saving in\nplace is allowed.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      }
     },
     {
       "name": "set_element_phases",
-      "description": "Sets created/demolished phases of many elements in one all-or-nothing transaction after review in Revit; dry_run (default) only validates and previews."
+      "description": "Sets created/demolished phases of many elements in one all-or-nothing transaction after review in Revit; dry_run (default) only validates and previews.\n\nWorkflow: call phases_report first to learn the phase names and their\norder. Then call this tool with dry_run=true (the default): Revit\nvalidates every element and the response lists before/after phases\nper element WITHOUT changing the model. Show that plan to the user and\nonly then call again with dry_run=false; the real run asks for\napproval in Revit once and is a single undo step.\n\nGive exactly one of:\n    changes: 1-200 items like {\"element_id\": 123, \"created_phase\":\n        \"Existente\", \"demolished_phase\": \"Nova construção\"}.\n    selector + created_phase/demolished_phase: apply the same phases to\n        every model element matched by {\"category\": \"Paredes\",\n        \"level\": \"Térreo\", \"view_id\": 456, \"selection\": true}\n        (category or selection=true required; level, view_id narrow\n        it). More than 200 matches is an error: narrow the selector.\n\nPhases are given by name (as shown in Revit) or id.\ndemolished_phase \"none\" clears the demolition. The demolished phase\ncannot come before the created phase (same phase = temporary). An\nelement without phase parameters, or with read-only phases, fails the\nwhole batch with the reason in \"errors\". Each element_id may appear\nonly once in changes.\n\nOn the real run, pass expected_count = the dry run's \"matched\" count:\nif the elements matched now differ (e.g. the Revit selection changed\nin between), Revit refuses with HTTP 409 and nothing is changed.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     },
     {
       "name": "sync_with_central",
-      "description": "Synchronizes the active workshared model with central using requested relinquish options."
+      "description": "Synchronizes the active workshared model with central using requested relinquish options.\n\nOnly works with workshared (central model) documents. For non-workshared\ndocuments, use save_document instead.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      }
     },
     {
       "name": "tag_elements",
-      "description": "Tags every element of a category in a view (rooms, doors, windows...) after review in Revit; dry_run (default) only counts what would be tagged."
+      "description": "Tags every element of a category in a view (rooms, doors, windows...) after review in Revit; dry_run (default) only counts what would be tagged.\n\nWorkflow: call with dry_run=true (the default) first. It creates the\ntags inside a transaction that is rolled back, so the counts are real\nbut the model is not changed. Show the counts to the user, then call\nagain with dry_run=false; the real run asks for approval in Revit once.\n\nThe category accepts the Revit-language name (\"Portas\"), the English\nname (\"Doors\") or the API name (\"OST_Doors\"). Rooms get room tags and\nareas get area tags (area plans only). Elements already tagged in the\nview are skipped by default; unplaced or not enclosed rooms are always\nskipped. Elements Revit refuses to tag are listed in \"failed\"; the\nothers are still tagged.\n\nResponse: tagged, skipped (counts by reason), failed_count, failed,\ntruncated (more elements than limit), tag_type used and tag_ids.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     }
   ],
   "resources": [],

@@ -97,50 +97,40 @@ def register_pdf_export_tools(mcp, revit_get, revit_post):
         ctx: Context = None,
     ) -> str:
         """
-        Issue Revit sheets as PDF files with Revit's native PDF exporter
-        (Revit 2022+), named by the office rule, plus an emissao.json manifest
-        (project, date, user, Revit version and, per sheet, number, name,
-        current revision, revision date, file and size) for the issue history.
+        Issue Revit sheets as PDF files with Revit's native PDF exporter.
+
+        Needs Revit 2022+. The model is not changed. check_sheets is a good
+        step before issuing.
 
         Workflow: call with dry_run=true (the default) first. It returns the
         folder, issued_at and the planned file names, marks files that
-        already exist and lists skipped sheets (placeholder, not printable),
-        writing nothing. Show that plan to the user, then call again with
-        dry_run=false passing the SAME folder and issued_at returned by the
-        dry run, so {date} and the default folder do not change. The real run
-        asks for approval in Revit (the dialog shows the folder, the files and
-        any file it will replace). The model is not changed.
+        already exist ("exists") and lists skipped sheets, writing nothing.
+        Show that plan to the user, then call again with dry_run=false
+        passing the SAME folder and issued_at returned by the dry run. The
+        real run asks for approval in Revit.
 
-        A real run exports at most 60 separate PDFs per call (combine=true is
-        one file for up to 200 sheets); split bigger issues by sheets. If the
-        call times out, Revit may still be exporting: check the folder and
-        emissao.json (or run the dry run again and look at "exists") before
-        retrying.
+        A real run exports at most 60 separate PDFs per call (combine=true:
+        one file, up to 200 sheets). If the call times out, Revit may still
+        be exporting: check the folder and emissao.json (or rerun the dry
+        run) before retrying.
 
-        Replacing (overwrite=true): existing PDFs are first renamed to
-        <name>.pdf.bak-<stamp>; the backup is deleted only when the new PDF was
-        written, and restored when that sheet failed. A file open in a PDF
-        viewer stops the call with nothing changed. The previous emissao.json
-        is kept as a .bak, and each run is appended to emissao_historico.jsonl.
+        overwrite=true renames existing PDFs to <name>.pdf.bak-<stamp> first,
+        restoring them if that sheet fails. A file open in a PDF viewer stops
+        the call with nothing changed. Each run is appended to
+        emissao_historico.jsonl.
 
-        Sheets: give sheet numbers, OR the name of a saved sheet set
-        (Imprimir > Configurar conjunto de vistas/folhas), OR nothing for every
-        non-placeholder sheet (at most 200 per call). Unknown sheet numbers
-        stop the call. check_sheets is a good step before issuing.
+        Sheets: sheet numbers, OR a saved sheet set name, OR nothing for every
+        non-placeholder sheet (max 200). Unknown sheet numbers stop the call.
 
-        Folder: default is Documents\\RevitMCP\\Emissoes\\<project>\\<YYYY-MM-DD_HHMMSS>.
-        A given folder must be an absolute path on a local fixed or removable
-        drive (no network or mapped drives, no "..", no "~" short names, no
-        junctions, no system folders); it is created when missing.
+        Folder: default Documents\\RevitMCP\\Emissoes\\<project>\\<YYYY-MM-DD_HHMMSS>.
+        A given folder must be an absolute path on a local drive (no network
+        or mapped drives, no "..", no system folders); created when missing.
 
         File names: name_pattern tokens {project_number} {project_name}
-        {sheet_number} {sheet_name} {revision} {revision_date} {date} (today,
-        YYYY-MM-DD). Characters Windows forbids become "-", accents are kept,
-        an empty token is dropped with the separator before it, and repeated
-        names get "_2", "_3". Revision is the sheet's current revision. With
-        combine=true one PDF holds all sheets in the given order (or by sheet
-        number); sheet tokens are empty and {revision} is filled only when all
-        sheets share it.
+        {sheet_number} {sheet_name} {revision} {revision_date} {date}
+        (YYYY-MM-DD). Forbidden characters become "-", an empty token drops
+        the separator before it, repeated names get "_2", "_3". With
+        combine=true sheet tokens are empty.
 
         Args:
             sheets: Sheet numbers to export, e.g. ["A-101", "A-102"] (1-200).

@@ -66,6 +66,12 @@ Arquivo `tools/<modulo>_tools.py`, no formato de `tools/colors_tools.py`:
 
 - Função `register_<modulo>_tools(mcp, revit_get, revit_post)`.
 - `@mcp.tool()` com `ctx: Context = None` e docstring com `Args:`.
+- **A docstring é o que o modelo lê**: a primeira frase é trocada pela do catálogo,
+  o resto vira a descrição da tool e cada item de `Args:` vira a descrição do
+  parâmetro (`tools/registration.py`). Documente **todo** parâmetro
+  (`tests/unit/test_tool_docs.py` falha se faltar), o formato dos itens, as
+  unidades e o fluxo (`dry_run`, tool a chamar antes/depois). Máximo 2.500
+  caracteres na descrição.
 - **Não envie chaves com `None`** no payload (ver `tests/unit/test_null_defaults.py`).
 - Valide limites no wrapper também (falha rápida sem ir ao Revit).
 - Retorne `format_response(response)`.
@@ -81,6 +87,8 @@ Arquivo `tools/<modulo>_tools.py`, no formato de `tools/colors_tools.py`:
   Sem isso o registro quebra com `KeyError`.
 - `tools/registration.py`: se for só leitura, adicionar o nome em `READ_ONLY`.
   Se acessar arquivos/rede fora do modelo, avaliar `openWorldHint`.
+- Atualize os snapshots de `tests/unit/test_tool_annotations.py` (leitura e openWorld)
+  e acrescente ao menos um caso em `evals/tool_selection_cases.json`.
 
 ## 6. Manifest
 

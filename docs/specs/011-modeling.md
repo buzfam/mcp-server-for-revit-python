@@ -4,7 +4,7 @@
 - **Tipo:** escrita (diálogos: `"Create walls"`, `"Create rooms"`, `"Place doors/windows in walls"`); `dry_run` é leitura
 - **Rotas:** `POST /create_walls/`, `POST /create_rooms/`, `POST /place_hosted_families/` em `revit_mcp/modeling.py` (módulo novo)
 - **Wrapper:** `tools/modeling_tools.py` (módulo novo)
-- **Depende de:** `list_levels` e `list_families` (o LLM descobre níveis e famílias antes)
+- **Depende de:** `get_revit_model_info` (níveis; `include=["levels"]` traz os ids) e `list_families` (o LLM descobre níveis e famílias antes)
 
 ## Problema
 Numa sessão real o agente desenhou uma planta (12 paredes, aberturas de

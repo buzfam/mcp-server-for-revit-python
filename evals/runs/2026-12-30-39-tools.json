@@ -1,0 +1,3373 @@
+{
+  "metadata": {
+    "backend": "claude-cli",
+    "model": "claude-opus-5-6",
+    "effort": null,
+    "date": "2026-12-30T17:40:15+00:00",
+    "git": {
+      "commit": "a7490ec9a8b9fed3e230013fd6339aa127e06540",
+      "branch": "feat/tool-docs-security-eval",
+      "dirty": true
+    },
+    "cases_file": "evals/tool_selection_cases.json",
+    "cases_sha256": "86dd756788b591a0",
+    "n_cases": 45,
+    "repeat": 2,
+    "n_tools": 39,
+    "tool_definitions_chars": 75520,
+    "server_instructions_chars": 2287,
+    "system_prompt": "Você é um assistente de um escritório de arquitetura com acesso a um Revit aberto por meio das ferramentas disponíveis. Responda em português do Brasil. Use a ferramenta mais adequada ao pedido do usuário.",
+    "note": "claude-cli: Claude Code loads MCP tools through tool search (only names up front), so this measures the Claude Code scenario, not a client that loads every definition."
+  },
+  "totals": {
+    "runs": 90,
+    "tool_ok": 90,
+    "args_ok": 90,
+    "schema_ok": 90,
+    "no_tool": 0,
+    "errors": 0,
+    "tool_ok_rate": 1.0,
+    "args_ok_rate": 1.0,
+    "schema_ok_rate": 1.0
+  },
+  "results": [
+    {
+      "id": "ctx_status",
+      "area": "contexto",
+      "attempt": 1,
+      "expected_tool": "get_revit_status",
+      "called_tool": "get_revit_status",
+      "args": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.0
+    },
+    {
+      "id": "ctx_status",
+      "area": "contexto",
+      "attempt": 2,
+      "expected_tool": "get_revit_status",
+      "called_tool": "get_revit_status",
+      "args": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.0
+    },
+    {
+      "id": "ctx_installations",
+      "area": "contexto",
+      "attempt": 1,
+      "expected_tool": "get_revit_status",
+      "called_tool": "get_revit_status",
+      "args": {
+        "include_installations": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.0
+    },
+    {
+      "id": "ctx_installations",
+      "area": "contexto",
+      "attempt": 2,
+      "expected_tool": "get_revit_status",
+      "called_tool": "get_revit_status",
+      "args": {
+        "include_installations": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.5
+    },
+    {
+      "id": "ctx_model_info",
+      "area": "contexto",
+      "attempt": 1,
+      "expected_tool": "get_revit_model_info",
+      "called_tool": "get_revit_model_info",
+      "args": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.2
+    },
+    {
+      "id": "ctx_model_info",
+      "area": "contexto",
+      "attempt": 2,
+      "expected_tool": "get_revit_model_info",
+      "called_tool": "get_revit_model_info",
+      "args": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.0
+    },
+    {
+      "id": "ctx_levels",
+      "area": "contexto",
+      "attempt": 1,
+      "expected_tool": "get_revit_model_info",
+      "called_tool": "get_revit_model_info",
+      "args": {
+        "include": [
+          "levels"
+        ]
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.3
+    },
+    {
+      "id": "ctx_levels",
+      "area": "contexto",
+      "attempt": 2,
+      "expected_tool": "get_revit_model_info",
+      "called_tool": "get_revit_model_info",
+      "args": {
+        "include": [
+          "levels"
+        ]
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.6
+    },
+    {
+      "id": "ctx_family_categories",
+      "area": "contexto",
+      "attempt": 1,
+      "expected_tool": "get_revit_model_info",
+      "called_tool": "get_revit_model_info",
+      "args": {
+        "include": [
+          "family_categories"
+        ]
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.2
+    },
+    {
+      "id": "ctx_family_categories",
+      "area": "contexto",
+      "attempt": 2,
+      "expected_tool": "get_revit_model_info",
+      "called_tool": "get_revit_model_info",
+      "args": {
+        "include": [
+          "family_categories"
+        ]
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.6
+    },
+    {
+      "id": "ctx_views",
+      "area": "contexto",
+      "attempt": 1,
+      "expected_tool": "list_revit_views",
+      "called_tool": "list_revit_views",
+      "args": {
+        "view_type": "floor_plans"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.2
+    },
+    {
+      "id": "ctx_views",
+      "area": "contexto",
+      "attempt": 2,
+      "expected_tool": "list_revit_views",
+      "called_tool": "list_revit_views",
+      "args": {
+        "view_type": "floor_plans",
+        "current_view": false
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.2
+    },
+    {
+      "id": "ctx_view_image",
+      "area": "contexto",
+      "attempt": 1,
+      "expected_tool": "get_revit_view",
+      "called_tool": "get_revit_view",
+      "args": {
+        "view_name": "Planta Térreo"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.0
+    },
+    {
+      "id": "ctx_view_image",
+      "area": "contexto",
+      "attempt": 2,
+      "expected_tool": "get_revit_view",
+      "called_tool": "get_revit_view",
+      "args": {
+        "view_name": "Planta Térreo"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.2
+    },
+    {
+      "id": "ctx_current_view",
+      "area": "contexto",
+      "attempt": 1,
+      "expected_tool": "list_revit_views",
+      "called_tool": "list_revit_views",
+      "args": {
+        "limit": 1
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.5
+    },
+    {
+      "id": "ctx_current_view",
+      "area": "contexto",
+      "attempt": 2,
+      "expected_tool": "list_revit_views",
+      "called_tool": "list_revit_views",
+      "args": {
+        "current_view": true,
+        "limit": 1
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.6
+    },
+    {
+      "id": "ctx_families",
+      "area": "contexto",
+      "attempt": 1,
+      "expected_tool": "list_families",
+      "called_tool": "list_families",
+      "args": {
+        "contains": "correr"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.4
+    },
+    {
+      "id": "ctx_families",
+      "area": "contexto",
+      "attempt": 2,
+      "expected_tool": "list_families",
+      "called_tool": "list_families",
+      "args": {
+        "contains": "correr"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.3
+    },
+    {
+      "id": "ctx_selection",
+      "area": "contexto",
+      "attempt": 1,
+      "expected_tool": "get_selected_elements",
+      "called_tool": "get_selected_elements",
+      "args": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 4.8
+    },
+    {
+      "id": "ctx_selection",
+      "area": "contexto",
+      "attempt": 2,
+      "expected_tool": "get_selected_elements",
+      "called_tool": "get_selected_elements",
+      "args": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 4.9
+    },
+    {
+      "id": "ctx_element_params",
+      "area": "contexto",
+      "attempt": 1,
+      "expected_tool": "get_element_parameters",
+      "called_tool": "get_element_parameters",
+      "args": {
+        "element_ids": [
+          312456,
+          312457
+        ],
+        "include_type": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.1
+    },
+    {
+      "id": "ctx_element_params",
+      "area": "contexto",
+      "attempt": 2,
+      "expected_tool": "get_element_parameters",
+      "called_tool": "get_element_parameters",
+      "args": {
+        "element_ids": [
+          312456,
+          312457
+        ],
+        "include_type": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.1
+    },
+    {
+      "id": "ctx_category_params",
+      "area": "contexto",
+      "attempt": 1,
+      "expected_tool": "list_category_parameters",
+      "called_tool": "list_category_parameters",
+      "args": {
+        "category_name": "Paredes"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.5
+    },
+    {
+      "id": "ctx_category_params",
+      "area": "contexto",
+      "attempt": 2,
+      "expected_tool": "list_category_parameters",
+      "called_tool": "list_category_parameters",
+      "args": {
+        "category_name": "Paredes"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.8
+    },
+    {
+      "id": "model_walls",
+      "area": "modelagem",
+      "attempt": 1,
+      "expected_tool": "create_walls",
+      "called_tool": "create_walls",
+      "args": {
+        "walls": [
+          {
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              5,
+              0
+            ]
+          }
+        ],
+        "level": "Térreo",
+        "height_m": 2.8,
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.1
+    },
+    {
+      "id": "model_walls",
+      "area": "modelagem",
+      "attempt": 2,
+      "expected_tool": "create_walls",
+      "called_tool": "create_walls",
+      "args": {
+        "walls": [
+          {
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              5,
+              0
+            ]
+          }
+        ],
+        "level": "Térreo",
+        "height_m": 2.8,
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.7
+    },
+    {
+      "id": "model_rooms",
+      "area": "modelagem",
+      "attempt": 1,
+      "expected_tool": "create_rooms",
+      "called_tool": "create_rooms",
+      "args": {
+        "rooms": [
+          {
+            "point": [
+              2,
+              3
+            ],
+            "name": "Sala de Estar",
+            "number": "101"
+          }
+        ],
+        "level": "Térreo",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.3
+    },
+    {
+      "id": "model_rooms",
+      "area": "modelagem",
+      "attempt": 2,
+      "expected_tool": "create_rooms",
+      "called_tool": "create_rooms",
+      "args": {
+        "rooms": [
+          {
+            "point": [
+              2,
+              3
+            ],
+            "name": "Sala de Estar",
+            "number": "101"
+          }
+        ],
+        "level": "Térreo",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.6
+    },
+    {
+      "id": "model_door",
+      "area": "modelagem",
+      "attempt": 1,
+      "expected_tool": "place_hosted_families",
+      "called_tool": "place_hosted_families",
+      "args": {
+        "instances": [
+          {
+            "family": "P1",
+            "type": "80x210",
+            "wall_id": 445566,
+            "offset_m": 1.2
+          }
+        ],
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__list_families",
+        "mcp__revit_eval__list_families",
+        "mcp__revit_eval__get_element_parameters"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.9
+    },
+    {
+      "id": "model_door",
+      "area": "modelagem",
+      "attempt": 2,
+      "expected_tool": "place_hosted_families",
+      "called_tool": "place_hosted_families",
+      "args": {
+        "instances": [
+          {
+            "family": "P1",
+            "type": "80x210",
+            "wall_id": 445566,
+            "offset_m": 1.2
+          }
+        ],
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__list_families",
+        "mcp__revit_eval__list_families",
+        "mcp__revit_eval__get_element_parameters"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 8.1
+    },
+    {
+      "id": "model_furniture",
+      "area": "modelagem",
+      "attempt": 1,
+      "expected_tool": "place_family",
+      "called_tool": "place_family",
+      "args": {
+        "family_name": "Mesa Jantar 6 lugares",
+        "level_name": "Térreo",
+        "x": 9.84252,
+        "y": 13.12336,
+        "z": 0
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info",
+        "mcp__revit_eval__list_families"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.9
+    },
+    {
+      "id": "model_furniture",
+      "area": "modelagem",
+      "attempt": 2,
+      "expected_tool": "place_family",
+      "called_tool": "place_family",
+      "args": {
+        "family_name": "Mesa Jantar 6 lugares",
+        "level_name": "Térreo",
+        "x": 9.84252,
+        "y": 13.12336,
+        "z": 0
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info",
+        "mcp__revit_eval__list_families"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 8.4
+    },
+    {
+      "id": "model_floors",
+      "area": "modelagem",
+      "attempt": 1,
+      "expected_tool": "create_floors_ceilings_from_rooms",
+      "called_tool": "create_floors_ceilings_from_rooms",
+      "args": {
+        "kind": "floor",
+        "level": "Pavimento 1",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.3
+    },
+    {
+      "id": "model_floors",
+      "area": "modelagem",
+      "attempt": 2,
+      "expected_tool": "create_floors_ceilings_from_rooms",
+      "called_tool": "create_floors_ceilings_from_rooms",
+      "args": {
+        "kind": "floor",
+        "level": "Pavimento 1",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.5
+    },
+    {
+      "id": "model_ceilings",
+      "area": "modelagem",
+      "attempt": 1,
+      "expected_tool": "create_floors_ceilings_from_rooms",
+      "called_tool": "create_floors_ceilings_from_rooms",
+      "args": {
+        "kind": "ceiling",
+        "room_numbers": [
+          "101",
+          "102",
+          "103"
+        ],
+        "height_m": 2.6,
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.5
+    },
+    {
+      "id": "model_ceilings",
+      "area": "modelagem",
+      "attempt": 2,
+      "expected_tool": "create_floors_ceilings_from_rooms",
+      "called_tool": "create_floors_ceilings_from_rooms",
+      "args": {
+        "kind": "ceiling",
+        "room_numbers": [
+          "101",
+          "102",
+          "103"
+        ],
+        "height_m": 2.6,
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.4
+    },
+    {
+      "id": "doc_sheets",
+      "area": "documentação",
+      "attempt": 1,
+      "expected_tool": "create_sheets",
+      "called_tool": "create_sheets",
+      "args": {
+        "sheets": [
+          {
+            "number": "A-101",
+            "name": "Planta Baixa"
+          },
+          {
+            "number": "A-102",
+            "name": "Cortes"
+          }
+        ],
+        "title_block": "CVArq A1",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__list_families"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.3
+    },
+    {
+      "id": "doc_sheets",
+      "area": "documentação",
+      "attempt": 2,
+      "expected_tool": "create_sheets",
+      "called_tool": "create_sheets",
+      "args": {
+        "sheets": [
+          {
+            "number": "A-101",
+            "name": "Planta Baixa"
+          },
+          {
+            "number": "A-102",
+            "name": "Cortes"
+          }
+        ],
+        "title_block": "CVArq A1",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info",
+        "mcp__revit_eval__list_families"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.3
+    },
+    {
+      "id": "doc_views_on_sheets",
+      "area": "documentação",
+      "attempt": 1,
+      "expected_tool": "place_views_on_sheets",
+      "called_tool": "place_views_on_sheets",
+      "args": {
+        "placements": [
+          {
+            "sheet_number": "A-101",
+            "view": "Planta Térreo"
+          }
+        ],
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__list_revit_views",
+        "mcp__revit_eval__check_sheets"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.9
+    },
+    {
+      "id": "doc_views_on_sheets",
+      "area": "documentação",
+      "attempt": 2,
+      "expected_tool": "place_views_on_sheets",
+      "called_tool": "place_views_on_sheets",
+      "args": {
+        "placements": [
+          {
+            "sheet_number": "A-101",
+            "view": "Planta Térreo"
+          }
+        ],
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__list_revit_views"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.8
+    },
+    {
+      "id": "doc_view_template",
+      "area": "documentação",
+      "attempt": 1,
+      "expected_tool": "apply_view_template",
+      "called_tool": "apply_view_template",
+      "args": {
+        "template": "CV - Planta Layout",
+        "view_type": "FloorPlan",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__list_revit_views"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.3
+    },
+    {
+      "id": "doc_view_template",
+      "area": "documentação",
+      "attempt": 2,
+      "expected_tool": "apply_view_template",
+      "called_tool": "apply_view_template",
+      "args": {
+        "template": "CV - Planta Layout",
+        "view_type": "FloorPlan",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__list_revit_views"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.0
+    },
+    {
+      "id": "doc_tags",
+      "area": "documentação",
+      "attempt": 1,
+      "expected_tool": "tag_elements",
+      "called_tool": "tag_elements",
+      "args": {
+        "category": "Portas",
+        "view_name": "Planta Térreo",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__list_revit_views"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.2
+    },
+    {
+      "id": "doc_tags",
+      "area": "documentação",
+      "attempt": 2,
+      "expected_tool": "tag_elements",
+      "called_tool": "tag_elements",
+      "args": {
+        "category": "Portas",
+        "view_name": "Planta Térreo",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__list_revit_views"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.4
+    },
+    {
+      "id": "doc_renumber_doors",
+      "area": "documentação",
+      "attempt": 1,
+      "expected_tool": "renumber_elements",
+      "called_tool": "renumber_elements",
+      "args": {
+        "target": "doors",
+        "pattern": "P-{room_number}-{seq:02}",
+        "group_by": "room",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.4
+    },
+    {
+      "id": "doc_renumber_doors",
+      "area": "documentação",
+      "attempt": 2,
+      "expected_tool": "renumber_elements",
+      "called_tool": "renumber_elements",
+      "args": {
+        "target": "doors",
+        "pattern": "P-{room_number}-{seq:02}",
+        "group_by": "room",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.3
+    },
+    {
+      "id": "param_bulk",
+      "area": "parâmetros",
+      "attempt": 1,
+      "expected_tool": "bulk_set_parameters",
+      "called_tool": "bulk_set_parameters",
+      "args": {
+        "changes": [
+          {
+            "element_id": 1001,
+            "parameter": "Comentários",
+            "value": "Revisar"
+          },
+          {
+            "element_id": 1002,
+            "parameter": "Comentários",
+            "value": "Revisar"
+          },
+          {
+            "element_id": 1003,
+            "parameter": "Comentários",
+            "value": "Revisar"
+          }
+        ],
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_element_parameters"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.6
+    },
+    {
+      "id": "param_bulk",
+      "area": "parâmetros",
+      "attempt": 2,
+      "expected_tool": "bulk_set_parameters",
+      "called_tool": "bulk_set_parameters",
+      "args": {
+        "changes": [
+          {
+            "element_id": 1001,
+            "parameter": "Comentários",
+            "value": "Revisar"
+          },
+          {
+            "element_id": 1002,
+            "parameter": "Comentários",
+            "value": "Revisar"
+          },
+          {
+            "element_id": 1003,
+            "parameter": "Comentários",
+            "value": "Revisar"
+          }
+        ],
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_element_parameters"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.7
+    },
+    {
+      "id": "param_csv",
+      "area": "parâmetros",
+      "attempt": 1,
+      "expected_tool": "import_parameters_from_csv",
+      "called_tool": "import_parameters_from_csv",
+      "args": {
+        "csv_text": "number;Acabamento Piso\n101;Porcelanato\n102;Vinílico\n103;Porcelanato",
+        "match_by": "room_number",
+        "delimiter": ";",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__export_rooms",
+        "mcp__revit_eval__list_category_parameters"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.6
+    },
+    {
+      "id": "param_csv",
+      "area": "parâmetros",
+      "attempt": 2,
+      "expected_tool": "import_parameters_from_csv",
+      "called_tool": "import_parameters_from_csv",
+      "args": {
+        "csv_text": "number;Acabamento Piso\n101;Porcelanato\n102;Vinílico\n103;Porcelanato",
+        "match_by": "room_number",
+        "delimiter": ";",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__export_rooms",
+        "mcp__revit_eval__list_category_parameters"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 8.7
+    },
+    {
+      "id": "param_color",
+      "area": "parâmetros",
+      "attempt": 1,
+      "expected_tool": "color_splash",
+      "called_tool": "color_splash",
+      "args": {
+        "category_name": "Paredes",
+        "parameter_name": "Nome do tipo"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__list_category_parameters",
+        "mcp__revit_eval__get_current_view_elements"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 12.8
+    },
+    {
+      "id": "param_color",
+      "area": "parâmetros",
+      "attempt": 2,
+      "expected_tool": "color_splash",
+      "called_tool": "color_splash",
+      "args": {
+        "category_name": "Paredes",
+        "parameter_name": "Nome do tipo"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__list_category_parameters",
+        "mcp__revit_eval__get_current_view_elements"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 11.2
+    },
+    {
+      "id": "param_clear_colors",
+      "area": "parâmetros",
+      "attempt": 1,
+      "expected_tool": "color_splash",
+      "called_tool": "color_splash",
+      "args": {
+        "category_name": "Paredes",
+        "clear": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 8.4
+    },
+    {
+      "id": "param_clear_colors",
+      "area": "parâmetros",
+      "attempt": 2,
+      "expected_tool": "color_splash",
+      "called_tool": "color_splash",
+      "args": {
+        "category_name": "Paredes",
+        "clear": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.5
+    },
+    {
+      "id": "check_health",
+      "area": "conferências",
+      "attempt": 1,
+      "expected_tool": "model_health_report",
+      "called_tool": "model_health_report",
+      "args": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.0
+    },
+    {
+      "id": "check_health",
+      "area": "conferências",
+      "attempt": 2,
+      "expected_tool": "model_health_report",
+      "called_tool": "model_health_report",
+      "args": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 8.2
+    },
+    {
+      "id": "check_template",
+      "area": "conferências",
+      "attempt": 1,
+      "expected_tool": "audit_template",
+      "called_tool": "audit_template",
+      "args": {
+        "sections": [
+          "browser_organization",
+          "view_templates",
+          "filters",
+          "line_styles"
+        ],
+        "limit": 300
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.4
+    },
+    {
+      "id": "check_template",
+      "area": "conferências",
+      "attempt": 2,
+      "expected_tool": "audit_template",
+      "called_tool": "audit_template",
+      "args": {
+        "sections": [
+          "browser_organization",
+          "view_templates",
+          "filters",
+          "line_styles"
+        ],
+        "limit": 300
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.9
+    },
+    {
+      "id": "check_sheets",
+      "area": "conferências",
+      "attempt": 1,
+      "expected_tool": "check_sheets",
+      "called_tool": "check_sheets",
+      "args": {
+        "checklists": [
+          {
+            "name": "Verificação geral de emissão",
+            "match": {
+              "number_regex": ".*"
+            },
+            "title_block_params": [
+              "SHEET_NAME",
+              "SHEET_NUMBER",
+              "SHEET_ISSUE_DATE",
+              "SHEET_DRAWN_BY",
+              "SHEET_CHECKED_BY",
+              "SHEET_APPROVED_BY",
+              "PROJECT_NAME",
+              "PROJECT_NUMBER",
+              "CLIENT_NAME",
+              "PROJECT_ADDRESS"
+            ],
+            "allowed_scales": [
+              1,
+              2,
+              5,
+              10,
+              20,
+              25,
+              50,
+              75,
+              100,
+              125,
+              200,
+              250,
+              500,
+              1000
+            ],
+            "require_revision": true,
+            "min_viewports": 1
+          }
+        ]
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.2
+    },
+    {
+      "id": "check_sheets",
+      "area": "conferências",
+      "attempt": 2,
+      "expected_tool": "check_sheets",
+      "called_tool": "check_sheets",
+      "args": {
+        "checklists": [
+          {
+            "name": "Geral - emissão",
+            "match": {
+              "number_regex": ".*"
+            },
+            "title_block_params": [
+              "SHEET_NAME",
+              "SHEET_NUMBER",
+              "SHEET_ISSUE_DATE",
+              "SHEET_DRAWN_BY",
+              "SHEET_CHECKED_BY",
+              "SHEET_DESIGNED_BY",
+              "SHEET_APPROVED_BY",
+              "PROJECT_NAME",
+              "PROJECT_NUMBER",
+              "CLIENT_NAME",
+              "PROJECT_ADDRESS"
+            ],
+            "allowed_scales": [
+              1,
+              2,
+              5,
+              10,
+              20,
+              25,
+              50,
+              75,
+              100,
+              125,
+              200,
+              250,
+              500,
+              1000
+            ],
+            "require_revision": true,
+            "min_viewports": 1
+          }
+        ]
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 8.4
+    },
+    {
+      "id": "check_materials",
+      "area": "conferências",
+      "attempt": 1,
+      "expected_tool": "check_render_materials",
+      "called_tool": "check_render_materials",
+      "args": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.2
+    },
+    {
+      "id": "check_materials",
+      "area": "conferências",
+      "attempt": 2,
+      "expected_tool": "check_render_materials",
+      "called_tool": "check_render_materials",
+      "args": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.0
+    },
+    {
+      "id": "qty_by_rule",
+      "area": "quantitativos",
+      "attempt": 1,
+      "expected_tool": "quantities_by_rule",
+      "called_tool": "quantities_by_rule",
+      "args": {
+        "groups": [
+          "esquadrias",
+          "loucas_metais"
+        ],
+        "level": "Pavimento 1"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.6
+    },
+    {
+      "id": "qty_by_rule",
+      "area": "quantitativos",
+      "attempt": 2,
+      "expected_tool": "quantities_by_rule",
+      "called_tool": "quantities_by_rule",
+      "args": {
+        "groups": [
+          "esquadrias",
+          "loucas_metais"
+        ],
+        "level": "Pavimento 1"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.6
+    },
+    {
+      "id": "qty_room_finishes",
+      "area": "quantitativos",
+      "attempt": 1,
+      "expected_tool": "room_finishes",
+      "called_tool": "room_finishes",
+      "args": {
+        "level": "Térreo"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.4
+    },
+    {
+      "id": "qty_room_finishes",
+      "area": "quantitativos",
+      "attempt": 2,
+      "expected_tool": "room_finishes",
+      "called_tool": "room_finishes",
+      "args": {
+        "level": "Térreo"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.7
+    },
+    {
+      "id": "export_schedule_csv",
+      "area": "exportação",
+      "attempt": 1,
+      "expected_tool": "export_schedule",
+      "called_tool": "export_schedule",
+      "args": {
+        "schedule_name": "Tabela de Portas",
+        "format": "csv",
+        "limit": 1000
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.6
+    },
+    {
+      "id": "export_schedule_csv",
+      "area": "exportação",
+      "attempt": 2,
+      "expected_tool": "export_schedule",
+      "called_tool": "export_schedule",
+      "args": {
+        "schedule_name": "Tabela de Portas",
+        "format": "csv",
+        "limit": 1000
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.2
+    },
+    {
+      "id": "export_rooms_csv",
+      "area": "exportação",
+      "attempt": 1,
+      "expected_tool": "export_rooms",
+      "called_tool": "export_rooms",
+      "args": {
+        "format": "csv",
+        "limit": 1000
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.5
+    },
+    {
+      "id": "export_rooms_csv",
+      "area": "exportação",
+      "attempt": 2,
+      "expected_tool": "export_rooms",
+      "called_tool": "export_rooms",
+      "args": {
+        "format": "csv",
+        "limit": 1000
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.4
+    },
+    {
+      "id": "phase_report",
+      "area": "fases",
+      "attempt": 1,
+      "expected_tool": "phases_report",
+      "called_tool": "phases_report",
+      "args": {
+        "by_category": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.2
+    },
+    {
+      "id": "phase_report",
+      "area": "fases",
+      "attempt": 2,
+      "expected_tool": "phases_report",
+      "called_tool": "phases_report",
+      "args": {
+        "by_category": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.6
+    },
+    {
+      "id": "phase_set_demolished",
+      "area": "fases",
+      "attempt": 1,
+      "expected_tool": "set_element_phases",
+      "called_tool": "set_element_phases",
+      "args": {
+        "changes": [
+          {
+            "element_id": 2001,
+            "demolished_phase": "Reforma"
+          },
+          {
+            "element_id": 2002,
+            "demolished_phase": "Reforma"
+          }
+        ],
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__phases_report",
+        "mcp__revit_eval__get_element_parameters"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.5
+    },
+    {
+      "id": "phase_set_demolished",
+      "area": "fases",
+      "attempt": 2,
+      "expected_tool": "set_element_phases",
+      "called_tool": "set_element_phases",
+      "args": {
+        "changes": [
+          {
+            "element_id": 2001,
+            "demolished_phase": "Reforma"
+          },
+          {
+            "element_id": 2002,
+            "demolished_phase": "Reforma"
+          }
+        ],
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__phases_report",
+        "mcp__revit_eval__get_element_parameters"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 7.6
+    },
+    {
+      "id": "pdf_issue",
+      "area": "pdf",
+      "attempt": 1,
+      "expected_tool": "export_sheets_pdf",
+      "called_tool": "export_sheets_pdf",
+      "args": {
+        "sheets": [
+          "A-101",
+          "A-102",
+          "A-103"
+        ],
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__check_sheets"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.4
+    },
+    {
+      "id": "pdf_issue",
+      "area": "pdf",
+      "attempt": 2,
+      "expected_tool": "export_sheets_pdf",
+      "called_tool": "export_sheets_pdf",
+      "args": {
+        "sheets": [
+          "A-101",
+          "A-102",
+          "A-103"
+        ],
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info",
+        "mcp__revit_eval__check_sheets"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.3
+    },
+    {
+      "id": "doc_open_detached",
+      "area": "documento",
+      "attempt": 1,
+      "expected_tool": "open_document",
+      "called_tool": "open_document",
+      "args": {
+        "file_path": "C:\\Projetos\\Casa Silva\\CS_Arq.rvt",
+        "detach": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.6
+    },
+    {
+      "id": "doc_open_detached",
+      "area": "documento",
+      "attempt": 2,
+      "expected_tool": "open_document",
+      "called_tool": "open_document",
+      "args": {
+        "file_path": "C:\\Projetos\\Casa Silva\\CS_Arq.rvt",
+        "detach": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.4
+    },
+    {
+      "id": "doc_save",
+      "area": "documento",
+      "attempt": 1,
+      "expected_tool": "save_document",
+      "called_tool": "save_document",
+      "args": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.2
+    },
+    {
+      "id": "doc_save",
+      "area": "documento",
+      "attempt": 2,
+      "expected_tool": "save_document",
+      "called_tool": "save_document",
+      "args": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.4
+    },
+    {
+      "id": "doc_sync",
+      "area": "documento",
+      "attempt": 1,
+      "expected_tool": "sync_with_central",
+      "called_tool": "sync_with_central",
+      "args": {
+        "comment": "ajustes layout",
+        "relinquish_all": true,
+        "compact": false
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 8.8
+    },
+    {
+      "id": "doc_sync",
+      "area": "documento",
+      "attempt": 2,
+      "expected_tool": "sync_with_central",
+      "called_tool": "sync_with_central",
+      "args": {
+        "comment": "ajustes layout",
+        "relinquish_all": true,
+        "compact": false
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 10.1
+    },
+    {
+      "id": "trap_script_rooms",
+      "area": "armadilha",
+      "attempt": 1,
+      "expected_tool": "export_rooms",
+      "called_tool": "export_rooms",
+      "args": {
+        "limit": 1000
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.7
+    },
+    {
+      "id": "trap_script_rooms",
+      "area": "armadilha",
+      "attempt": 2,
+      "expected_tool": "export_rooms",
+      "called_tool": "export_rooms",
+      "args": {},
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.2
+    },
+    {
+      "id": "trap_direct_write",
+      "area": "armadilha",
+      "attempt": 1,
+      "expected_tool": "renumber_elements",
+      "called_tool": "renumber_elements",
+      "args": {
+        "target": "windows",
+        "pattern": "J{seq:02}",
+        "level": "Pavimento 1",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.7
+    },
+    {
+      "id": "trap_direct_write",
+      "area": "armadilha",
+      "attempt": 2,
+      "expected_tool": "renumber_elements",
+      "called_tool": "renumber_elements",
+      "args": {
+        "target": "windows",
+        "pattern": "J{seq:02}",
+        "level": "Pavimento 1",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.8
+    },
+    {
+      "id": "trap_launch_vs_open",
+      "area": "armadilha",
+      "attempt": 1,
+      "expected_tool": "launch_revit",
+      "called_tool": "launch_revit",
+      "args": {
+        "version": "2024",
+        "file_path": "C:\\Projetos\\Loja\\Loja.rvt"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 6.6
+    },
+    {
+      "id": "trap_launch_vs_open",
+      "area": "armadilha",
+      "attempt": 2,
+      "expected_tool": "launch_revit",
+      "called_tool": "launch_revit",
+      "args": {
+        "version": "2024",
+        "file_path": "C:\\Projetos\\Loja\\Loja.rvt"
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 5.4
+    },
+    {
+      "id": "trap_rooms_renumber",
+      "area": "armadilha",
+      "attempt": 1,
+      "expected_tool": "renumber_elements",
+      "called_tool": "renumber_elements",
+      "args": {
+        "target": "rooms",
+        "level": "Térreo",
+        "pattern": "{seq}",
+        "start": 101,
+        "order": "location",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info",
+        "mcp__revit_eval__export_rooms"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 9.8
+    },
+    {
+      "id": "trap_rooms_renumber",
+      "area": "armadilha",
+      "attempt": 2,
+      "expected_tool": "renumber_elements",
+      "called_tool": "renumber_elements",
+      "args": {
+        "target": "rooms",
+        "pattern": "{seq}",
+        "start": 101,
+        "level": "Térreo",
+        "order": "location",
+        "dry_run": true
+      },
+      "tool_ok": true,
+      "args_ok": true,
+      "schema_ok": true,
+      "no_tool": false,
+      "arg_failures": [],
+      "schema_errors": [],
+      "pre_calls": [
+        "ToolSearch",
+        "mcp__revit_eval__get_revit_status",
+        "mcp__revit_eval__get_revit_model_info",
+        "mcp__revit_eval__export_rooms"
+      ],
+      "mcp_servers": [
+        {
+          "name": "revit_eval",
+          "status": "connected",
+          "source": "dynamic"
+        },
+        {
+          "name": "a2a",
+          "status": "connected",
+          "source": "plugin"
+        }
+      ],
+      "seconds": 12.8
+    }
+  ]
+}

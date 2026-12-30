@@ -40,6 +40,11 @@ def register_code_execution_tools(mcp, revit_get, revit_post, revit_image=None):
         - Use getattr(element, 'Name', 'N/A') to safely access the Name property
         - Check elements exist before use: if element:
         - Use hasattr() for optional properties
+
+        Args:
+            code: IronPython 2.7 code to run (no f-strings). Use print() for output.
+            description: Short summary of what the code does, shown to the
+                user in the Revit approval dialog and echoed in the response.
         """
         try:
             payload = {"code": code, "description": description}

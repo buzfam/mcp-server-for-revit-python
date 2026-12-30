@@ -171,9 +171,10 @@ async def run(args, report):
             report.add("remaining checks", SKIP, "Revit bridge not reachable; fix status first")
             return
 
-        for name in ("get_revit_model_info", "list_levels", "get_current_view_info",
-                     "list_family_categories", "list_revit_installations"):
-            await call(session, report, name, timeout=args.timeout)
+        await call(session, report, "get_revit_model_info",
+                   {"include": ["levels", "family_categories"]}, timeout=args.timeout)
+        await call(session, report, "get_revit_status", {"include_installations": True},
+                   timeout=args.timeout, label="get_revit_status (installations)")
         await call(session, report, "list_families", {"limit": 20}, timeout=args.timeout)
         await call(session, report, "list_category_parameters", {"category_name": "Walls"},
                    timeout=args.timeout)
@@ -187,7 +188,7 @@ async def run(args, report):
                        "response is not JSON; element data may have been dropped")
 
         status, text = await call(session, report, "list_revit_views", timeout=args.timeout)
-        views = (parse_json(text) or {}).get("views_by_type", {})
+        views = (parse_json(text) or {}).get("views", {})
         view_name = next((views[kind][0] for kind in VIEW_TYPE_ORDER if views.get(kind)), None)
         if view_name:
             await call(session, report, "get_revit_view", {"view_name": view_name},
