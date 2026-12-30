@@ -71,7 +71,7 @@ Claude / LLM Client
 
 They never conflict because they serve different roles, speak different protocols, and listen on different ports.
 
-> **Note:** The Launch & Document tools (`launch_revit`, `list_revit_installations`) are the exception — they run entirely on the MCP side, using `subprocess` to start Revit and then polling the pyRevit Routes health endpoint until the bridge is ready.
+> **Note:** The Launch & Document tools (`launch_revit`, and `get_revit_status` with `include_installations=true`) are the exception — they run entirely on the MCP side, using `subprocess` to start Revit and then polling the pyRevit Routes health endpoint until the bridge is ready.
 
 1.  **MCP Server (`main.py`)**:
 
@@ -102,22 +102,17 @@ They never conflict because they serve different roles, speak different protocol
 
 | Tool Name | Status | Category | Description |
 |-----------|--------|----------|-------------|
-| `get_revit_status` | ✅ Implemented | Status & Connectivity | Check if the Revit-MCP API is active and responding |
-| `get_revit_model_info` | ✅ Implemented | Model Information | Get comprehensive information about the current Revit model |
-| `list_levels` | ✅ Implemented | Model Information | Get all levels with elevation information |
+| `get_revit_status` | ✅ Implemented | Status & Connectivity | Check if the Revit-MCP API is active and responding; `include_installations=true` also lists installed Revit versions |
+| `get_revit_model_info` | ✅ Implemented | Model Information | Get comprehensive information about the current Revit model; `include=["levels", "family_categories"]` adds level ids and family categories |
 | `get_revit_view` | ✅ Implemented | View & Image | Export a specific Revit view as an image |
-| `list_revit_views` | ✅ Implemented | View & Image | Get a list of all exportable views organized by type |
+| `list_revit_views` | ✅ Implemented | View & Image | List views by type (filters `view_type`, `contains`, `limit`) plus the active view's details (`current_view`) |
 | `place_family` | ✅ Implemented | Family & Placement | Place a family instance at specified location with custom properties |
 | `list_families` | ✅ Implemented | Family & Placement | Get a flat list of available family types (with filtering) |
-| `list_family_categories` | ✅ Implemented | Family & Placement | Get a list of all family categories in the model |
-| `get_current_view_info` | ✅ Implemented | View Information | Get detailed information about the currently active view |
 | `get_current_view_elements` | ✅ Implemented | View Information | Get all elements visible in the current view |
 | `create_point_based_element` | 🔄 Pending | Element Creation | Create point-based elements (doors, windows, furniture) |
-| `color_splash` | ✅ Implemented | Visualization | Color elements based on parameter values |
-| `clear_colors` | ✅ Implemented | Visualization | Remove view color overrides |
+| `color_splash` | ✅ Implemented | Visualization | Color elements based on parameter values; `clear=true` removes the overrides |
 | `list_category_parameters` | ✅ Implemented | Visualization | List category parameters and sample values |
 | `execute_revit_code` | ✅ Implemented | Code Execution | Execute IronPython code directly in Revit context |
-| `list_revit_installations` | ✅ Implemented | Launch & Document | Discover all Revit versions installed on the system |
 | `launch_revit` | ✅ Implemented | Launch & Document | Launch Revit, optionally with a file, and poll for readiness |
 | `open_document` | ✅ Implemented | Launch & Document | Open a document in running Revit (supports detach and audit) |
 | `close_document` | ✅ Implemented | Launch & Document | Close the active document |

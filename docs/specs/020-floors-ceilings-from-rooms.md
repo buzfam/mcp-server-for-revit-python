@@ -1,4 +1,4 @@
-# 020 — create_floors_from_rooms, create_ceilings_from_rooms
+# 020 — create_floors_ceilings_from_rooms
 
 - **Status:** Implementada (não validada no Revit)
 - **Tipo:** escrita (diálogos: `"Create floors from rooms"`, `"Create ceilings from rooms"`); `dry_run` é leitura
@@ -40,15 +40,21 @@ ambiente sobre o contorno do próprio ambiente.
   ambiente no erro). Se todos forem pulados → `status: "nothing_to_create"`,
   sem diálogo de aprovação.
 
-## Parâmetros das tools
+## Parâmetros da tool
+Uma tool só, `create_floors_ceilings_from_rooms`; `kind` escolhe a rota (cada
+chamada chama **uma** rota). Os nomes antigos `create_floors_from_rooms` e
+`create_ceilings_from_rooms` continuam só como rotas. O wrapper traduz
+`type_name` para `floor_type`/`ceiling_type`; o payload da rota não mudou.
+
 | Nome | Tipo | Padrão | Descrição |
 |---|---|---|---|
+| `kind` | `"floor"` \| `"ceiling"` | — (obrigatório) | Piso de acabamento ou forro |
 | `room_numbers` | list[str] | — | Números dos ambientes |
 | `room_ids` | list[int] | — | Ids dos ambientes (em vez de números) |
 | `level` | str | — | Nome do nível; sozinho, seleciona todos os ambientes do nível |
-| `floor_type` / `ceiling_type` | str | tipo padrão do modelo (senão o primeiro por nome; lajes de fundação excluídas) | Nome do tipo |
-| `offset_m` (piso) | float | 0 | Deslocamento de altura em relação ao nível (−5 a 5) |
-| `height_m` (forro) | float | topo do ambiente (ver regras) | Altura do forro acima do nível (0 a 10). Recomendado informar |
+| `type_name` | str | tipo padrão do modelo (senão o primeiro por nome; lajes de fundação excluídas) | Nome do tipo |
+| `offset_m` (só piso) | float | 0 | Deslocamento de altura em relação ao nível (−5 a 5); com `kind="ceiling"` dá erro sem chamar o Revit |
+| `height_m` (só forro) | float | topo do ambiente (ver regras) | Altura do forro acima do nível (0 a 10). Recomendado informar; com `kind="floor"` dá erro sem chamar o Revit |
 | `boundary_location` | `"finish"` \| `"center"` | `"finish"` | Contorno na face de acabamento ou no eixo das paredes |
 | `skip_existing` | bool | true | Pular ambientes que já têm piso/forro |
 | `expected_count` | int | — | Contagem do `dry_run`; 409 se mudou |
@@ -150,14 +156,14 @@ Motivos em `skipped`: `not_found`, `not_a_room`, `other_level` (só com
 - Integração (Windows + Revit): pendente.
 
 ## Validação manual no Revit
-- [ ] `create_floors_from_rooms(level="Térreo")` em `dry_run`: áreas próximas às dos ambientes, nada criado, sem diálogo.
+- [ ] `create_floors_ceilings_from_rooms(kind="floor", level="Térreo")` em `dry_run`: áreas próximas às dos ambientes, nada criado, sem diálogo.
 - [ ] Execução real: um diálogo de aprovação, um Ctrl+Z desfaz todos os pisos.
 - [ ] Piso fica no nível + `offset_m` (não na cota das curvas do contorno).
 - [ ] Ambiente com pilar no meio: piso com furo; `room_finishes` passa a usar `modeled_elements`.
 - [ ] Ambiente com parede curva: contorno com arco aceito.
 - [ ] Laje estrutural sob todo o pavimento não faz pular os ambientes; piso de acabamento já existente faz.
 - [ ] `boundary_location="center"` usa o eixo das paredes.
-- [ ] `create_ceilings_from_rooms(height_m=2.6)`: forro na altura certa; `room_finishes` mostra `height.source = "ceiling_height"`.
+- [ ] `create_floors_ceilings_from_rooms(kind="ceiling", height_m=2.6)`: forro na altura certa; `room_finishes` mostra `height.source = "ceiling_height"`.
 - [ ] Sem `height_m`: ambiente com limite superior no próprio nível e deslocamento inferior 0,10 m → forro em 0,10 + altura; ambiente com limite superior no nível de cima → pulado com `no_ceiling_height`.
 - [ ] Ambiente na fase "Existente": o piso novo fica com "Fase de criação" = Existente (`phase` no resultado).
 - [ ] Reforma: piso existente demolido na fase nova não pula o ambiente da fase nova.

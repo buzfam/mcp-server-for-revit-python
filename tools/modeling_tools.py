@@ -151,7 +151,7 @@ def register_modeling_tools(mcp, revit_get, revit_post):
         coordinates (internal origin; X points east/right and Y north/up in an
         unrotated plan). Heights are in meters too.
 
-        Workflow: call list_levels first if you need a level other than the
+        Workflow: call get_revit_model_info first if you need a level other than the
         lowest one. Then call this tool with dry_run=true (the default): Revit
         creates the walls inside a transaction and rolls it back, so the result
         shows real problems (unknown type or level, Revit errors and warnings)

@@ -3,9 +3,34 @@
 Documento de passagem de bastão entre sessões (pessoas ou agentes). Atualize
 ao fim de cada sessão de trabalho: o que mudou, o que falta, o que está travado.
 
-_Última atualização: 2026-10-22_
+_Última atualização: 2026-12-30_
 
 ## Estado atual
+
+- **2026-12-30: documentação das tools para o modelo, eval e segurança** (branch
+  `feat/tool-docs-security-eval`, não commitada na data da escrita). Ver CHANGELOG.
+  - O modelo agora recebe o corpo das docstrings e a descrição de cada parâmetro
+    (antes, só a frase do catálogo). Definições: ~29 mil → ~76 mil caracteres.
+  - Instruções do servidor (`tools/instructions.py`), annotations no manifest com teste,
+    `launch_revit` recusado no modo remoto (falta validar no Windows).
+  - **Eval de escolha de tools** (`evals/`, 42 pedidos em pt-BR, `claude -p` com a
+    assinatura, servidor falso). Resultado com Claude Code + claude-opus-5-6, 2 rodadas:
+    `master` = tool certa **84/84**, argumentos 81/84; branch = **84/84 e 84/84**.
+    Custo: o modelo passou a ler antes de escrever (0,3 → 1,7 leituras por pedido,
+    5,6 → 7,8 s). Rodadas salvas em `evals/runs/2026-12-30-*.json`.
+  - **Conclusão sobre reduzir o número de tools**: no Claude Code (tool search) as 45
+    tools não causam erro de escolha, então a reorganização grande (45 → ~23, ver
+    "Ideias") **não está justificada por dado**. Reabrir se o eval pelo backend `api`
+    (cliente que carrega todas as definições, como o Claude Desktop) ou com outro
+    modelo mostrar erro de escolha, ou quando o projeto se aproximar de 50 tools.
+  - **Feito o meio-termo: 45 → 39 tools**, fundindo só duplicatas (pisos+forros,
+    colorir+limpar, vistas, contexto do modelo, status+instalações; ver CHANGELOG).
+    Eval com 45 casos: tool certa **90/90**, argumentos **90/90**, 1,4 leituras e 6,7 s
+    por pedido (`evals/runs/2026-12-30-39-tools.json`). Os 6 nomes antigos deixaram de
+    existir: atualizar `CLAUDE.md` e regras de permissão do PC do Revit, e rodar o
+    `scripts/smoke.py` atualizado no Windows.
+- No modo remoto, `launch_revit`, `open_document` e o "Salvar como" são recusados (um
+  cliente pela rede não inicia o Revit nem escolhe arquivos no PC). Falta validar no Windows.
 
 - **2026-10-22: primeira rodada remota no Revit** (PC 192.168.68.111, modelo vazio):
   leitura, modelagem, pisos/forros, folhas e PDF passaram; 1 bug corrigido
@@ -74,6 +99,11 @@ _Última atualização: 2026-10-22_
 
 ## Próximos passos
 
+0. **Revisar e commitar a branch `feat/tool-docs-security-eval`**; depois **MCP > Update**
+   no PC e conferir que o Claude Desktop/Code lá continua conectando (as definições
+   ficaram ~2,6x maiores). Rodar o eval pelo backend `api` quando houver chave, para
+   medir o cenário de cliente que carrega tudo.
+
 1. **Próximo teste no PC: seguir `docs/roteiro-de-testes.md`** (2026-10-22): ~250 itens com
    o pedido ao agente e o resultado esperado de cada um, a ordem do teste mínimo da
    primeira sessão, os riscos e as decisões a confirmar com o escritório. O resumo
@@ -127,6 +157,15 @@ _Última atualização: 2026-10-22_
 
 ## Ideias (não decididas, 2026-10-21)
 
+- **Reorganizar as 45 tools em ~23, agrupadas por recurso** (2026-12-30, em espera; ver
+  "Estado atual"). Desenho validado por 4 revisões: leitura e escrita separadas; agrupar
+  por recurso com `action`/`kind` em enum e schema plano (sem `oneOf`, que a API rejeita
+  no topo); isolar por risco (`launch_revit`, `sync_with_central`, CSV, `execute_revit_code`);
+  uma rota por chamada; `dry_run` só onde existe. Reprovados: `query_elements(category)`
+  (não há rota), `place_family` junto das tools em lote (unitária, em pés), um
+  `modify_elements` único (formatos de `changes` incompatíveis). Custos: regras de
+  permissão por nome nos clientes, `smoke.py`, testes, skill `sync-upstream`.
+
 - Próximos da proposta do hermes-vps (P1): `phases_report` + `set_element_phases`,
   `export_sheets_pdf` (exportador nativo) com manifesto da emissão, botões sem IA
   no ribbon reaproveitando 013/014/PDF.
@@ -168,6 +207,8 @@ Documento completo: `buzfam/cvarq-skills` → `docs/propostas/2026-10-21-mcps-pl
 |---|---|---|
 | 2026-10-20 | Mudanças do fork não vão para o upstream | Liberdade de escopo; upstream mira o Autodesk Marketplace |
 | 2026-10-20 | Autosave e plugins sem LLM ficam em `buzfam/pyrevit-cvarq-plugins` | MCP só reage a pedidos; autosave silencioso não combina com o diálogo de aprovação |
+| 2026-12-30 | Antes de reorganizar tools, documentar e medir (eval) | 4 revisões independentes reprovaram a fusão 45 → 12; o eval mostrou 100% de escolha certa com 45 tools no Claude Code |
+| 2026-12-30 | `launch_revit` recusado no modo remoto | Iniciar o Revit não tem diálogo de aprovação no PC |
 | 2026-10-20 | Priorizar tools de escrita em lote | O MCP nativo do Revit 2027 só lê o modelo |
 | 2026-10-20 | Sem `Co-Authored-By` de IA nos commits | Autor único: Carlos Felipe Gomes |
 | 2026-10-20 | Rotas de leitura com parâmetros usam POST + JSON | Padrão do repositório (`/current_view_elements/`); nenhuma rota usa query string |

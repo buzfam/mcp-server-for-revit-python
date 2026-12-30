@@ -78,11 +78,12 @@ def register_phase_tools(mcp, revit_get, revit_post):
         ctx: Context = None,
     ) -> str:
         """
-        Report the project phases and how the model is organized by them,
-        without changing anything. Use it before set_element_phases and to
-        review a renovation plan (existing / demolish / new construction).
+        Report the project phases and how the model is organized by them.
 
-        Returns:
+        Use it before set_element_phases and to review a renovation plan
+        (existing / demolish / new construction).
+
+        Response:
             phases: in project order (id, name, sequence).
             phase_filters: name and how each status is shown (new, existing,
                 demolished, temporary): "by_category", "overridden" or

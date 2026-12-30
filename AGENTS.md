@@ -47,9 +47,16 @@ uv run --frozen --extra test python -m pytest tests/integration -m integration  
 uv run --frozen python scripts/smoke.py --url http://<IP>:8000/mcp --token <TOKEN>  # homologação contra um Revit real (ou --local)
 # IronPython 2.7: roda no CI (workflow ironpython.yml). Ao criar módulo novo em revit_mcp/ com
 # funções puras, acrescente uma checagem em scripts/ironpython_check.py.
+uv run --frozen python scripts/eval_tool_selection.py --check-cases  # casos do eval batem com as tools (sem rede)
+uv run --frozen python scripts/eval_tool_selection.py --backend claude-cli --out evals/runs/x.json  # eval com o modelo (assinatura)
 ```
 
-Baseline em 2026-10-21 (macOS): `669 passed, 10 skipped`; manifest com 38 tools.
+O que o modelo vê de cada tool sai da frase de `tools/catalog.py` + o corpo da
+docstring do wrapper, e a seção `Args:` vira a descrição de cada parâmetro
+(`tools/registration.py`). Docstring é documentação para o LLM: escreva o formato
+dos itens, as unidades e o fluxo (`dry_run`, tool a chamar antes/depois).
+
+Baseline em 2026-12-30 (macOS): `1319 passed, 11 skipped`; manifest com 39 tools (com annotations).
 
 ## Regras obrigatórias
 

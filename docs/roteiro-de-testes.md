@@ -541,7 +541,7 @@ Precisa:
 | T-019-09 | Planilha com mais de 500 alterações. | "Error: the spreadsheet gives N changes, at most 500 per call…", sem chamar o Revit. | [ ] |
 | T-019-10 | Execução real e **Recusar**. | Nada muda e o Desfazer não ganha item. | [ ] |
 
-### 020 — create_floors_from_rooms e create_ceilings_from_rooms
+### 020 — create_floors_ceilings_from_rooms (`kind="floor"` e `kind="ceiling"`)
 Precisa:
 - no Térreo, ambientes:
   - com pilar no meio;

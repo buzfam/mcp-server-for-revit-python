@@ -25,9 +25,10 @@ def register_material_check_tools(mcp, revit_get, revit_post):
     ) -> str:
         """
         Check the materials of the objects that will be rendered (Lumion,
-        Enscape...) before exporting, against the rule "one distinct,
-        well-named material per finish, really applied to the geometry".
-        Read-only.
+        Enscape...) before exporting. Read-only.
+
+        Goal: one distinct, well-named material per finish, really applied
+        to the geometry.
 
         Rules (problem "rule" field):
         - name_pattern: material name does not match the pattern (default

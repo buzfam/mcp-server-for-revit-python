@@ -16,6 +16,9 @@ Seu agente (outra máquina) ──HTTP(S) + token remoto──▶ PC do Revit: m
   Revogar o token remoto não quebra o uso local.
 - Ações que alteram o modelo continuam abrindo o **diálogo de aprovação no
   Revit**: alguém no PC precisa clicar *Sim*.
+- Pela rede, o cliente **não escolhe arquivos no PC**: `import_parameters_from_csv`
+  com `file_path`, `open_document`, `save_document` com caminho (Salvar como) e
+  `launch_revit` são recusados. Salvar no lugar e mandar o CSV como texto funcionam.
 
 Spec: [`docs/specs/006-network-access.md`](specs/006-network-access.md).
 

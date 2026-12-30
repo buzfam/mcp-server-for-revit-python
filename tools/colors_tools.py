@@ -12,29 +12,49 @@ def register_colors_tools(mcp, revit_get, revit_post, revit_image=None):
     @mcp.tool()
     async def color_splash(
         category_name: str,
-        parameter_name: str,
+        parameter_name: Optional[str] = None,
         use_gradient: bool = False,
         custom_colors: Optional[List[str]] = None,
+        clear: bool = False,
         ctx: Context = None,
     ) -> str:
         """
-        Color elements in a category based on parameter values
+        Color elements in a category based on parameter values, or clear those colors.
 
-        This tool applies color coding to Revit elements within a specified category
-        based on their parameter values. Elements with the same parameter value
-        will receive the same color.
+        Elements with the same parameter value get the same color (graphic
+        overrides by element). The overrides go to the active view AND to
+        every other non-template view of the same view type (e.g. all floor
+        plans), not only the active one. clear=true removes the overrides of
+        that category the same way. Use list_category_parameters to find
+        parameter names. Each call asks for approval in Revit and is one
+        undo step.
 
         Args:
-            category_name: Name of the category to color (e.g., "Walls", "Doors", "Windows")
-            parameter_name: Name of the parameter to use for coloring (e.g., "Mark", "Type Name")
-            use_gradient: Whether to use gradient coloring instead of distinct colors (default: False)
-            custom_colors: Optional list of custom colors in hex format (e.g., ["#FF0000", "#00FF00"])
-            ctx: MCP context for logging
-
-        Returns:
-            Results of the coloring operation including statistics and color assignments
+            category_name: Category name as shown in Revit (e.g. "Paredes", "Portas").
+            parameter_name: Parameter whose value picks the color (e.g. "Marca",
+                "Nome do tipo"). Required unless clear=true.
+            use_gradient: Gradient instead of distinct colors (default false).
+            custom_colors: Colors in hex, e.g. ["#FF0000", "#00FF00"].
+            clear: Remove the color overrides of category_name instead of
+                coloring (default false); then give only category_name.
         """
         try:
+            if clear:
+                extra = [name for name, value in (
+                    ("parameter_name", parameter_name), ("custom_colors", custom_colors),
+                    ("use_gradient", use_gradient or None)) if value is not None]
+                if extra:
+                    return "Error: with clear=true give only category_name (remove {})".format(
+                        ", ".join(extra))
+                if ctx:
+                    await ctx.info("Clearing color overrides for {} elements".format(
+                        category_name))
+                response = await revit_post("/clear_colors/", {"category_name": category_name},
+                                            ctx)
+                return format_response(response)
+
+            if not parameter_name:
+                return "Error: parameter_name is required (or pass clear=true to remove colors)"
             data = {
                 "category_name": category_name,
                 "parameter_name": parameter_name,
@@ -54,36 +74,7 @@ def register_colors_tools(mcp, revit_get, revit_post, revit_image=None):
             return format_response(response)
 
         except Exception as e:
-            error_msg = "Error applying color splash: {}".format(str(e))
-            if ctx:
-                await ctx.error(error_msg)
-            return error_msg
-
-    @mcp.tool()
-    async def clear_colors(category_name: str, ctx: Context = None) -> str:
-        """
-        Clear color overrides for elements in a category
-
-        This tool removes all color overrides that have been applied to elements
-        in the specified category, returning them to their default appearance.
-
-        Args:
-            category_name: Name of the category to clear colors from (e.g., "Walls", "Doors")
-            ctx: MCP context for logging
-
-        Returns:
-            Results of the clear operation including count of elements processed
-        """
-        try:
-            data = {"category_name": category_name}
-
-            if ctx:
-                await ctx.info("Clearing color overrides for {} elements".format(category_name))
-            response = await revit_post("/clear_colors/", data, ctx)
-            return format_response(response)
-
-        except Exception as e:
-            error_msg = "Error clearing colors: {}".format(str(e))
+            error_msg = "Error {} colors: {}".format("clearing" if clear else "applying", str(e))
             if ctx:
                 await ctx.error(error_msg)
             return error_msg

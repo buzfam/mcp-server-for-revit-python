@@ -3,13 +3,15 @@
 
 import math
 from mcp.server.fastmcp import Context
-from typing import List, Optional
+from typing import List, Literal, Optional
 from .utils import format_response
 
 MAX_ROOMS = 200
 BOUNDARY_LOCATIONS = ("finish", "center")
 MAX_FLOOR_OFFSET_M = 5.0
 MAX_CEILING_HEIGHT_M = 10.0
+KINDS = ("floor", "ceiling")
+ROUTES = {"floor": "/create_floors_from_rooms/", "ceiling": "/create_ceilings_from_rooms/"}
 
 
 def _is_number(value):
@@ -18,7 +20,7 @@ def _is_number(value):
 
 
 def _selection_payload(room_numbers, room_ids, level):
-    """(payload, error) for the room selection shared by both tools."""
+    """(payload, error) for the room selection shared by both kinds."""
     if room_numbers is not None and room_ids is not None:
         return None, "Error: give room_numbers or room_ids, not both"
     if room_numbers is None and room_ids is None and level is None:
@@ -66,82 +68,16 @@ def _common_error(type_key, type_name, boundary_location, expected_count):
 
 
 def register_finish_element_tools(mcp, revit_get, revit_post):
-    """Register floor/ceiling-from-room tools with the MCP server."""
+    """Register the floor/ceiling-from-room tool with the MCP server."""
 
     @mcp.tool()
-    async def create_floors_from_rooms(
+    async def create_floors_ceilings_from_rooms(
+        kind: Literal["floor", "ceiling"],
         room_numbers: Optional[List[str]] = None,
         room_ids: Optional[List[int]] = None,
         level: Optional[str] = None,
-        floor_type: Optional[str] = None,
-        offset_m: float = 0.0,
-        boundary_location: str = "finish",
-        skip_existing: bool = True,
-        dry_run: bool = True,
-        expected_count: Optional[int] = None,
-        ctx: Context = None,
-    ) -> str:
-        """
-        Create one finish floor per room, drawn on the room boundary, so
-        room_finishes and quantities_by_rule measure modeled floors.
-
-        Choose the rooms with room_numbers (optionally with level), room_ids,
-        or level alone (every placed room on that level); at most 200 rooms.
-        Rooms that cannot get a floor are listed in "skipped" with a reason:
-        unplaced, not_enclosed, existing_floor (a floor whose centre lies in
-        the room and is not much bigger than it; a slab under several rooms
-        does not count), invalid_boundary, not_found, not_a_room, other_level.
-        The remaining rooms are created all or nothing.
-
-        Workflow: call with dry_run=true (the default): Revit creates the
-        floors inside a transaction and rolls it back, so the result shows the
-        real area of each floor (area_m2) and Revit warnings WITHOUT changing
-        the model. Show that plan to the user, and only then call again with
-        dry_run=false. The real run asks for approval in Revit once and is a
-        single undo step. Pass the dry run's result count as expected_count so
-        the real run is refused if the selection changed in between. Each
-        floor is put in its room's phase ("phase"; "phase_note" if Revit did
-        not allow it), and only floors that exist in that phase count as
-        existing.
-
-        Args:
-            room_numbers: Room numbers (text), e.g. ["101", "102"].
-            room_ids: Room element ids, instead of room_numbers.
-            level: Level name (case-insensitive); alone, selects every placed room on it.
-            floor_type: Floor type name as shown in Revit. Default: the model's default floor type.
-            offset_m: Height offset from the room's level in meters (default 0, range -5..5).
-            boundary_location: "finish" (wall finish faces, default) or "center" (wall centerlines).
-            skip_existing: Skip rooms that already have a floor (default true).
-            dry_run: Validate and preview only (default true). Use false to apply.
-            expected_count: With dry_run=false, the number of elements the dry run
-                planned; Revit refuses (409) if the model changed and the count differs.
-        """
-        data, error = _selection_payload(room_numbers, room_ids, level)
-        error = error or _common_error("floor_type", floor_type, boundary_location, expected_count)
-        if not error and (not _is_number(offset_m) or abs(offset_m) > MAX_FLOOR_OFFSET_M):
-            error = "Error: offset_m must be a number between -{0} and {0}".format(
-                MAX_FLOOR_OFFSET_M)
-        if error:
-            return error
-
-        if ctx:
-            await ctx.info("{} floors from rooms...".format(
-                "Validating" if dry_run else "Creating"))
-        data.update({"offset_m": offset_m, "boundary_location": boundary_location,
-                     "skip_existing": skip_existing, "dry_run": dry_run})
-        if floor_type is not None:
-            data["floor_type"] = floor_type
-        if expected_count is not None:
-            data["expected_count"] = expected_count
-        response = await revit_post("/create_floors_from_rooms/", data, ctx, timeout=120.0)
-        return format_response(response)
-
-    @mcp.tool()
-    async def create_ceilings_from_rooms(
-        room_numbers: Optional[List[str]] = None,
-        room_ids: Optional[List[int]] = None,
-        level: Optional[str] = None,
-        ceiling_type: Optional[str] = None,
+        type_name: Optional[str] = None,
+        offset_m: Optional[float] = None,
         height_m: Optional[float] = None,
         boundary_location: str = "finish",
         skip_existing: bool = True,
@@ -150,43 +86,66 @@ def register_finish_element_tools(mcp, revit_get, revit_post):
         ctx: Context = None,
     ) -> str:
         """
-        Create one ceiling per room, drawn on the room boundary, so
-        room_finishes and quantities_by_rule measure modeled ceilings (and
-        use the ceiling height for wall areas).
+        Create one finish floor or one ceiling per room, on the room boundary.
+
+        Use it so room_finishes and quantities_by_rule measure modeled floors
+        and ceilings (ceilings also give the height for wall areas). One call
+        creates one kind: for floors and ceilings, call it twice.
 
         Choose the rooms with room_numbers (optionally with level), room_ids,
         or level alone (every placed room on that level); at most 200 rooms.
-        Pass height_m (ceiling height above the room's level, e.g. 2.6). Without
-        it each ceiling goes at the room top (only when the room's upper limit
-        is its own level and the top is at most 6 m above it); otherwise the
-        room is skipped with reason no_ceiling_height. Other skip reasons: unplaced, not_enclosed,
-        existing_ceiling, invalid_boundary, not_found, not_a_room, other_level.
-        The remaining rooms are created all or nothing.
+        Rooms that cannot get one are listed in "skipped" with a reason:
+        unplaced, not_enclosed, existing_floor / existing_ceiling (for floors,
+        one whose centre lies in the room and is not much bigger than it; a
+        slab under several rooms does not count), invalid_boundary, not_found,
+        not_a_room, other_level, and for ceilings no_ceiling_height: without
+        height_m a ceiling goes at the room top only when the room's upper
+        limit is its own level and the top is at most 6 m above it. The
+        remaining rooms are created all or nothing.
 
         Workflow: call with dry_run=true (the default): Revit creates the
-        ceilings inside a transaction and rolls it back, so the result shows
-        the real area of each ceiling (area_m2) and Revit warnings WITHOUT
-        changing the model. Show that plan to the user, and only then call
-        again with dry_run=false. The real run asks for approval in Revit once
-        and is a single undo step. Pass the dry run's result count as
-        expected_count. Each ceiling is put in its room's phase.
+        elements inside a transaction and rolls it back, so the result shows
+        the real area of each one (area_m2) and Revit warnings WITHOUT changing
+        the model. Show that plan to the user, and only then call again with
+        dry_run=false. The real run asks for approval in Revit once and is a
+        single undo step. Pass the dry run's result count as expected_count.
+        Each element is put in its room's phase ("phase"; "phase_note" if
+        Revit did not allow it), and only elements that exist in that phase
+        count as existing.
 
         Args:
+            kind: "floor" (finish floors) or "ceiling" (ceilings).
             room_numbers: Room numbers (text), e.g. ["101", "102"].
             room_ids: Room element ids, instead of room_numbers.
             level: Level name (case-insensitive); alone, selects every placed room on it.
-            ceiling_type: Ceiling type name as shown in Revit. Default: the model's default ceiling type.
-            height_m: Ceiling height above the room's level in meters (0..10). Recommended.
+            type_name: Floor or ceiling type name as shown in Revit. Default: the
+                model's default type for that kind.
+            offset_m: Floors only: height offset from the room's level in meters
+                (default 0, range -5..5).
+            height_m: Ceilings only: ceiling height above the room's level in
+                meters (0..10), e.g. 2.6. Recommended.
             boundary_location: "finish" (wall finish faces, default) or "center" (wall centerlines).
-            skip_existing: Skip rooms that already have a ceiling (default true).
+            skip_existing: Skip rooms that already have one of that kind (default true).
             dry_run: Validate and preview only (default true). Use false to apply.
             expected_count: With dry_run=false, the number of elements the dry run
                 planned; Revit refuses (409) if the model changed and the count differs.
         """
+        if kind not in KINDS:
+            return "Error: kind must be one of {}".format(", ".join(KINDS))
+        if kind == "floor" and height_m is not None:
+            return "Error: height_m is for kind=\"ceiling\"; for floors use offset_m"
+        if kind == "ceiling" and offset_m is not None:
+            return "Error: offset_m is for kind=\"floor\"; for ceilings use height_m"
+
         data, error = _selection_payload(room_numbers, room_ids, level)
-        error = error or _common_error("ceiling_type", ceiling_type, boundary_location,
-                                     expected_count)
-        if not error and height_m is not None and (
+        error = error or _common_error("type_name", type_name, boundary_location, expected_count)
+        if kind == "floor":
+            if offset_m is None:
+                offset_m = 0.0
+            if not error and (not _is_number(offset_m) or abs(offset_m) > MAX_FLOOR_OFFSET_M):
+                error = "Error: offset_m must be a number between -{0} and {0}".format(
+                    MAX_FLOOR_OFFSET_M)
+        elif not error and height_m is not None and (
                 not _is_number(height_m) or height_m <= 0 or height_m > MAX_CEILING_HEIGHT_M):
             error = "Error: height_m must be a number above 0 and up to {}".format(
                 MAX_CEILING_HEIGHT_M)
@@ -194,15 +153,18 @@ def register_finish_element_tools(mcp, revit_get, revit_post):
             return error
 
         if ctx:
-            await ctx.info("{} ceilings from rooms...".format(
-                "Validating" if dry_run else "Creating"))
+            await ctx.info("{} {}s from rooms...".format(
+                "Validating" if dry_run else "Creating", kind))
+        # Same payloads and routes as before the two tools were merged.
+        if kind == "floor":
+            data["offset_m"] = offset_m
         data.update({"boundary_location": boundary_location,
                      "skip_existing": skip_existing, "dry_run": dry_run})
-        if ceiling_type is not None:
-            data["ceiling_type"] = ceiling_type
-        if height_m is not None:
+        if type_name is not None:
+            data["{}_type".format(kind)] = type_name
+        if kind == "ceiling" and height_m is not None:
             data["height_m"] = height_m
         if expected_count is not None:
             data["expected_count"] = expected_count
-        response = await revit_post("/create_ceilings_from_rooms/", data, ctx, timeout=120.0)
+        response = await revit_post(ROUTES[kind], data, ctx, timeout=120.0)
         return format_response(response)

@@ -415,10 +415,9 @@ The current implementation provides these tools organized by category:
 
 ### **Status & Connectivity Tools**
 - **get_revit_status**: Check if the Revit MCP API is active and responding
-- **get_revit_model_info**: Get comprehensive information about the current Revit model
-
-### **Model Information Tools**  
-- **list_levels**: Get all levels with elevation information in the current Revit model
+  - Parameters: include_installations (also list installed Revit versions, read locally)
+- **get_revit_model_info**: Get comprehensive information about the current Revit model (levels with elevations included)
+  - Parameters: include ("levels" for level ids, "family_categories" for loaded family categories)
 
 ### **View & Image Tools**
 - **get_revit_view**: Export a specific Revit view as an image
@@ -427,6 +426,7 @@ The current implementation provides these tools organized by category:
   - Supports all exportable view types
 - **list_revit_views**: Get a list of all exportable views in the current Revit model
   - Organized by view type (floor plans, sections, 3D views, etc.)
+  - Parameters: current_view (active view details, default true), view_type, contains, limit
 
 ### **Family & Placement Tools**
 - **place_family**: Place a family instance at a specified location in the Revit model
@@ -434,7 +434,6 @@ The current implementation provides these tools organized by category:
   - Supports detailed placement with custom properties
 - **list_families**: Get a flat list of available family types in the current Revit model
   - Parameters: contains (filter), limit (max results)
-- **list_family_categories**: Get a list of all family categories in the current Revit model
 
 ### **Code Execution Tools**
 - **execute_revit_code**: Execute IronPython code directly in Revit context
@@ -448,8 +447,8 @@ The current implementation provides these tools organized by category:
 - **splash_color**: Apply a color to all elements of a specific category in the Revit model
   - Parameters: category_name, color (RGB tuple)
   - Useful for visualizing categories in the model
-- **clear_colors**: Remove all color overrides from elements of a specific category
-  - Parameters: category_name
+- **color_splash** with `clear=true`: Remove all color overrides from elements of a specific category
+  - Parameters: category_name, clear
 - This tool may have performance implications for large models.
 
 ---

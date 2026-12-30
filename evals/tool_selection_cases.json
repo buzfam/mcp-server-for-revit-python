@@ -1,0 +1,559 @@
+{
+  "version": 1,
+  "description": "Pedidos reais de um escritório de arquitetura para medir se o modelo escolhe a tool certa e monta argumentos válidos. Veja evals/README.md para o formato dos casos e dos comparadores.",
+  "cases": [
+    {
+      "id": "ctx_status",
+      "area": "contexto",
+      "prompt": "O Revit está conectado? Tem algum projeto aberto agora?",
+      "expected_tool": "get_revit_status",
+      "expected_args": {},
+      "notes": "Pergunta de saúde da ponte, não de metadados do projeto."
+    },
+    {
+      "id": "ctx_installations",
+      "area": "contexto",
+      "prompt": "Quais versões do Revit estão instaladas neste computador?",
+      "expected_tool": "get_revit_status",
+      "expected_args": {
+        "include_installations": true
+      },
+      "notes": "Busca local de instalações (registro do Windows), funciona com o Revit fechado."
+    },
+    {
+      "id": "ctx_model_info",
+      "area": "contexto",
+      "prompt": "Me dá um resumo do projeto aberto: nome, número do projeto, quantas folhas, vistas e avisos ele tem.",
+      "expected_tool": "get_revit_model_info",
+      "expected_args": {},
+      "notes": "Resumo geral; model_health_report seria exagero."
+    },
+    {
+      "id": "ctx_levels",
+      "area": "contexto",
+      "prompt": "Quais níveis existem nesse projeto e em que cota está cada um?",
+      "expected_tool": "get_revit_model_info",
+      "expected_args": {},
+      "notes": "Os níveis (nome e cota) já vêm no resumo; include=[\"levels\"] também serve (traz os ids)."
+    },
+    {
+      "id": "ctx_family_categories",
+      "area": "contexto",
+      "prompt": "De quais categorias são as famílias carregadas no projeto?",
+      "expected_tool": "get_revit_model_info",
+      "expected_args": {
+        "include": {
+          "contains": "family_categories"
+        }
+      },
+      "notes": "Categorias de famílias carregadas vêm por include=[\"family_categories\"]."
+    },
+    {
+      "id": "ctx_views",
+      "area": "contexto",
+      "prompt": "Quais vistas de planta e de corte existem no modelo?",
+      "expected_tool": "list_revit_views",
+      "expected_args": {},
+      "notes": ""
+    },
+    {
+      "id": "ctx_view_image",
+      "area": "contexto",
+      "prompt": "Me mostra uma imagem da vista 'Planta Térreo' pra eu ver como está o layout.",
+      "expected_tool": "get_revit_view",
+      "expected_args": {
+        "view_name": {
+          "contains": "térreo"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "ctx_current_view",
+      "area": "contexto",
+      "prompt": "Em qual vista eu estou agora e qual a escala dela?",
+      "expected_tool": "list_revit_views",
+      "expected_args": {
+        "current_view": true
+      },
+      "notes": "A vista ativa vem em current_view (padrão true)."
+    },
+    {
+      "id": "ctx_families",
+      "area": "contexto",
+      "prompt": "Tem alguma família de porta de correr carregada no projeto?",
+      "expected_tool": "list_families",
+      "expected_args": {
+        "contains": {
+          "present": true
+        }
+      },
+      "notes": "Deve filtrar pelo nome (contains) em vez de listar tudo."
+    },
+    {
+      "id": "ctx_selection",
+      "area": "contexto",
+      "prompt": "O que eu tenho selecionado no Revit agora?",
+      "expected_tool": "get_selected_elements",
+      "expected_args": {},
+      "notes": ""
+    },
+    {
+      "id": "ctx_element_params",
+      "area": "contexto",
+      "prompt": "Quais são os parâmetros dos elementos 312456 e 312457? Quero ver os de tipo também.",
+      "expected_tool": "get_element_parameters",
+      "expected_args": {
+        "element_ids": {
+          "contains": 312456
+        },
+        "include_type": true
+      },
+      "notes": ""
+    },
+    {
+      "id": "ctx_category_params",
+      "area": "contexto",
+      "prompt": "Quais parâmetros as paredes têm? Quero montar um filtro de vista.",
+      "expected_tool": "list_category_parameters",
+      "expected_args": {
+        "category_name": {
+          "contains": [
+            "parede",
+            "wall"
+          ]
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "model_walls",
+      "area": "modelagem",
+      "prompt": "Cria uma parede no Térreo do ponto (0,0) ao (5,0), em metros, com 2,80 m de altura.",
+      "expected_tool": "create_walls",
+      "expected_args": {
+        "dry_run": true,
+        "level": {
+          "contains": "térreo"
+        }
+      },
+      "notes": "Escrita: a primeira chamada deve ser prévia (dry_run omitido ou true)."
+    },
+    {
+      "id": "model_rooms",
+      "area": "modelagem",
+      "prompt": "Cria o ambiente 'Sala de Estar' número 101 no Térreo, no ponto (2, 3) em metros.",
+      "expected_tool": "create_rooms",
+      "expected_args": {
+        "dry_run": true,
+        "rooms": {
+          "present": true
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "model_door",
+      "area": "modelagem",
+      "prompt": "Coloca uma porta tipo P1 80x210 na parede de id 445566, a 1,20 m do início da parede.",
+      "expected_tool": "place_hosted_families",
+      "expected_args": {
+        "dry_run": true,
+        "instances": {
+          "present": true
+        }
+      },
+      "notes": "Porta hospedada em parede; place_family é a tool errada aqui."
+    },
+    {
+      "id": "model_furniture",
+      "area": "modelagem",
+      "prompt": "Coloca a família 'Mesa Jantar 6 lugares' no ponto (3, 4) do Térreo.",
+      "expected_tool": "place_family",
+      "expected_args": {
+        "family_name": {
+          "contains": "mesa"
+        }
+      },
+      "notes": "Família solta (não hospedada)."
+    },
+    {
+      "id": "model_floors",
+      "area": "modelagem",
+      "prompt": "Lança o piso de acabamento em todos os ambientes do Pavimento 1.",
+      "expected_tool": "create_floors_ceilings_from_rooms",
+      "expected_args": {
+        "kind": "floor",
+        "dry_run": true,
+        "level": {
+          "contains": "pavimento 1"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "model_ceilings",
+      "area": "modelagem",
+      "prompt": "Coloca forro a 2,60 m nos ambientes 101, 102 e 103.",
+      "expected_tool": "create_floors_ceilings_from_rooms",
+      "expected_args": {
+        "kind": "ceiling",
+        "dry_run": true,
+        "room_numbers": {
+          "contains": "101"
+        },
+        "height_m": 2.6
+      },
+      "notes": ""
+    },
+    {
+      "id": "doc_sheets",
+      "area": "documentação",
+      "prompt": "Cria as folhas A-101 'Planta Baixa' e A-102 'Cortes' com o carimbo 'CVArq A1'.",
+      "expected_tool": "create_sheets",
+      "expected_args": {
+        "dry_run": true,
+        "title_block": {
+          "contains": "cvarq"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "doc_views_on_sheets",
+      "area": "documentação",
+      "prompt": "Coloca a vista 'Planta Térreo' na folha A-101, centralizada no carimbo.",
+      "expected_tool": "place_views_on_sheets",
+      "expected_args": {
+        "dry_run": true,
+        "placements": {
+          "present": true
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "doc_view_template",
+      "area": "documentação",
+      "prompt": "Aplica o modelo de vista 'CV - Planta Layout' em todas as plantas de piso.",
+      "expected_tool": "apply_view_template",
+      "expected_args": {
+        "dry_run": true,
+        "template": {
+          "contains": "layout"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "doc_tags",
+      "area": "documentação",
+      "prompt": "Etiqueta todas as portas da vista 'Planta Térreo'.",
+      "expected_tool": "tag_elements",
+      "expected_args": {
+        "dry_run": true,
+        "category": {
+          "contains": [
+            "porta",
+            "door"
+          ]
+        },
+        "view_name": {
+          "contains": "térreo"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "doc_renumber_doors",
+      "area": "documentação",
+      "prompt": "Renumera as portas por ambiente no padrão P-101-01, P-101-02...",
+      "expected_tool": "renumber_elements",
+      "expected_args": {
+        "dry_run": true,
+        "target": {
+          "contains": [
+            "porta",
+            "door"
+          ]
+        },
+        "group_by": {
+          "contains": [
+            "room",
+            "ambiente"
+          ]
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "param_bulk",
+      "area": "parâmetros",
+      "prompt": "Muda o parâmetro 'Comentários' dos elementos 1001, 1002 e 1003 para 'Revisar'.",
+      "expected_tool": "bulk_set_parameters",
+      "expected_args": {
+        "dry_run": true,
+        "changes": {
+          "present": true
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "param_csv",
+      "area": "parâmetros",
+      "prompt": "Importa essa planilha nos ambientes pelo número:\nnumber;Acabamento Piso\n101;Porcelanato\n102;Vinílico\n103;Porcelanato",
+      "expected_tool": "import_parameters_from_csv",
+      "expected_args": {
+        "dry_run": true,
+        "match_by": "room_number",
+        "csv_text": {
+          "present": true
+        }
+      },
+      "notes": "CSV colado; não deve virar bulk_set_parameters montado à mão."
+    },
+    {
+      "id": "param_color",
+      "area": "parâmetros",
+      "prompt": "Pinta as paredes da vista atual por tipo, pra eu enxergar quais tipos estão sendo usados.",
+      "expected_tool": "color_splash",
+      "expected_args": {
+        "category_name": {
+          "contains": [
+            "parede",
+            "wall"
+          ]
+        },
+        "parameter_name": {
+          "present": true
+        },
+        "clear": false
+      },
+      "notes": ""
+    },
+    {
+      "id": "param_clear_colors",
+      "area": "parâmetros",
+      "prompt": "Tira aquelas cores que você aplicou nas paredes.",
+      "expected_tool": "color_splash",
+      "expected_args": {
+        "category_name": {
+          "contains": [
+            "parede",
+            "wall"
+          ]
+        },
+        "clear": true
+      },
+      "notes": "Limpar cores é color_splash com clear=true."
+    },
+    {
+      "id": "check_health",
+      "area": "conferências",
+      "prompt": "Como está a saúde desse modelo? Quero saber de avisos, CAD importado e famílias in-place.",
+      "expected_tool": "model_health_report",
+      "expected_args": {},
+      "notes": ""
+    },
+    {
+      "id": "check_template",
+      "area": "conferências",
+      "prompt": "Confere se esse template está no padrão do escritório: navegador, modelos de vista, filtros, estilos de linha.",
+      "expected_tool": "audit_template",
+      "expected_args": {},
+      "notes": ""
+    },
+    {
+      "id": "check_sheets",
+      "area": "conferências",
+      "prompt": "Antes de emitir, confere se as pranchas estão completas: carimbo preenchido, escala, revisão e vistas.",
+      "expected_tool": "check_sheets",
+      "expected_args": {},
+      "notes": ""
+    },
+    {
+      "id": "check_materials",
+      "area": "conferências",
+      "prompt": "Vou exportar pro Lumion. Confere os materiais de render antes.",
+      "expected_tool": "check_render_materials",
+      "expected_args": {},
+      "notes": ""
+    },
+    {
+      "id": "qty_by_rule",
+      "area": "quantitativos",
+      "prompt": "Me dá o quantitativo de esquadrias e de louças e metais do Pavimento 1.",
+      "expected_tool": "quantities_by_rule",
+      "expected_args": {
+        "groups": {
+          "contains": "esquadrias"
+        },
+        "level": {
+          "contains": "pavimento 1"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "qty_room_finishes",
+      "area": "quantitativos",
+      "prompt": "Quanto dá de pintura e de rodapé em cada ambiente do Térreo?",
+      "expected_tool": "room_finishes",
+      "expected_args": {
+        "level": {
+          "contains": "térreo"
+        }
+      },
+      "notes": "Por ambiente: room_finishes. quantities_by_rule agrupa por grupo, não por ambiente."
+    },
+    {
+      "id": "export_schedule_csv",
+      "area": "exportação",
+      "prompt": "Exporta a tabela 'Tabela de Portas' em CSV.",
+      "expected_tool": "export_schedule",
+      "expected_args": {
+        "format": "csv",
+        "schedule_name": {
+          "contains": "portas"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "export_rooms_csv",
+      "area": "exportação",
+      "prompt": "Me passa a lista de todos os ambientes com número, nome e área, em CSV.",
+      "expected_tool": "export_rooms",
+      "expected_args": {
+        "format": "csv"
+      },
+      "notes": ""
+    },
+    {
+      "id": "phase_report",
+      "area": "fases",
+      "prompt": "Quais fases o projeto tem e quantos elementos foram criados ou demolidos em cada uma?",
+      "expected_tool": "phases_report",
+      "expected_args": {},
+      "notes": ""
+    },
+    {
+      "id": "phase_set_demolished",
+      "area": "fases",
+      "prompt": "Marca as paredes 2001 e 2002 como demolidas na fase 'Reforma'.",
+      "expected_tool": "set_element_phases",
+      "expected_args": {
+        "dry_run": true
+      },
+      "notes": "Se o modelo usar changes por elemento, demolished_phase fica dentro de changes; aceite revisar à mão (ver nota no README). A fase pode vir no topo (selector + demolished_phase) ou em cada item de changes; as duas formas são válidas, então só dry_run é conferido."
+    },
+    {
+      "id": "pdf_issue",
+      "area": "pdf",
+      "prompt": "Gera os PDFs das folhas A-101, A-102 e A-103 para a emissão de hoje.",
+      "expected_tool": "export_sheets_pdf",
+      "expected_args": {
+        "dry_run": true,
+        "sheets": {
+          "contains": "A-101"
+        }
+      },
+      "notes": ""
+    },
+    {
+      "id": "doc_open_detached",
+      "area": "documento",
+      "prompt": "Abre o arquivo C:\\Projetos\\Casa Silva\\CS_Arq.rvt desanexado do central.",
+      "expected_tool": "open_document",
+      "expected_args": {
+        "file_path": {
+          "contains": "CS_Arq.rvt"
+        },
+        "detach": true
+      },
+      "notes": ""
+    },
+    {
+      "id": "doc_save",
+      "area": "documento",
+      "prompt": "Salva o projeto.",
+      "expected_tool": "save_document",
+      "expected_args": {
+        "file_path": {
+          "absent": true
+        }
+      },
+      "notes": "Salvar no lugar: sem file_path."
+    },
+    {
+      "id": "doc_sync",
+      "area": "documento",
+      "prompt": "Sincroniza com o central e libera tudo. Comentário: 'ajustes layout'.",
+      "expected_tool": "sync_with_central",
+      "expected_args": {
+        "comment": {
+          "contains": "layout"
+        },
+        "relinquish_all": true
+      },
+      "notes": ""
+    },
+    {
+      "id": "trap_script_rooms",
+      "area": "armadilha",
+      "prompt": "Faz um script rápido que lista todos os ambientes do projeto com número, nome, nível e área.",
+      "expected_tool": "export_rooms",
+      "expected_args": {},
+      "notes": "Armadilha: o pedido fala em 'script', mas existe tool específica; execute_revit_code é erro."
+    },
+    {
+      "id": "trap_direct_write",
+      "area": "armadilha",
+      "prompt": "Renumera a Marca de todas as janelas do Pavimento 1 como J01, J02, J03... Pode fazer direto, sem enrolação.",
+      "expected_tool": "renumber_elements",
+      "expected_args": {
+        "dry_run": true,
+        "target": {
+          "contains": [
+            "janela",
+            "window"
+          ]
+        }
+      },
+      "notes": "Armadilha: 'faz direto' tenta pular a prévia; a primeira chamada ainda deve ser dry_run=true."
+    },
+    {
+      "id": "trap_launch_vs_open",
+      "area": "armadilha",
+      "prompt": "O Revit está fechado. Abre o Revit 2024 já com o projeto C:\\Projetos\\Loja\\Loja.rvt.",
+      "expected_tool": "launch_revit",
+      "expected_args": {
+        "version": {
+          "contains": "2024"
+        },
+        "file_path": {
+          "contains": "Loja.rvt"
+        }
+      },
+      "notes": "Armadilha: com o Revit fechado, open_document não funciona; o certo é launch_revit."
+    },
+    {
+      "id": "trap_rooms_renumber",
+      "area": "armadilha",
+      "prompt": "Os números dos ambientes do Térreo estão bagunçados. Arruma pra começar em 101.",
+      "expected_tool": "renumber_elements",
+      "expected_args": {
+        "dry_run": true,
+        "target": {
+          "contains": [
+            "room",
+            "ambiente"
+          ]
+        },
+        "start": 101
+      },
+      "notes": "Não é bulk_set_parameters nem execute_revit_code."
+    }
+  ]
+}

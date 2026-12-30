@@ -84,8 +84,9 @@ def register_quantity_tools(mcp, revit_get, revit_post):
         ctx: Context = None,
     ) -> str:
         """
-        Finish quantities per room, each value with the rule and source used:
-        floor area (m², modeled floors or room area), ceiling area (m²),
+        Finish quantities per room.
+
+        Each value comes with the rule and source used: floor area (m², modeled floors or room area), ceiling area (m²),
         wall area for painting/covering gross and net (m², finish boundary
         length × height, minus door/window openings by rule), skirting (m,
         wall boundary minus door widths) and painting (m², net walls + ceiling).
@@ -155,8 +156,9 @@ def register_quantity_tools(mcp, revit_get, revit_post):
         ctx: Context = None,
     ) -> str:
         """
-        Quantity takeoff lines by group, for comparison with engineering
-        budgets. Each line: group, item, measure, unit, quantity
+        Quantity takeoff lines by group.
+
+        For comparison with engineering budgets. Each line: group, item, measure, unit, quantity
         (+ quantity_with_waste when waste_percent > 0) and the rule used.
 
         Groups: "esquadrias" (doors/windows count per family, type and size,

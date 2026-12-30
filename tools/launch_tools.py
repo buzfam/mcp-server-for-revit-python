@@ -4,10 +4,33 @@
 import os
 import subprocess
 import json
+import sys
 import anyio
 from typing import Optional
 from mcp.server.fastmcp import Context
+from .csv_import_tools import argv_is_remote
 from .utils import format_response
+
+_remote_mode = False
+
+REMOTE_LAUNCH_REFUSED = (
+    "launch_revit is disabled while the server is reachable from the network: "
+    "starting Revit has no approval dialog on this PC, so it must be done by "
+    "someone at the PC. Ask them to open Revit, then use the other tools."
+)
+
+
+def set_remote_mode(enabled):
+    """Called by main.py when the server listens on a network address:
+    launch_revit is then refused (it runs a program on this PC with no
+    approval dialog, and its file check would let a remote client probe
+    which files exist)."""
+    global _remote_mode
+    _remote_mode = bool(enabled)
+
+
+def launch_allowed():
+    return not (_remote_mode or argv_is_remote(sys.argv[1:]))
 
 
 def _find_revit_installations():
@@ -91,6 +114,24 @@ def _find_revit_installations():
     return installations
 
 
+def installations_report():
+    """Installed Revit versions as a dict for get_revit_status.
+
+    Local only (Windows registry and Program Files): never calls Revit, so
+    it works with Revit closed and in remote mode (it starts nothing).
+    """
+    try:
+        installations = _find_revit_installations()
+    except Exception as e:
+        return {"installations": [], "installations_error": str(e)}
+    report = {"installations": installations, "installation_count": len(installations)}
+    if not installations:
+        report["installations_message"] = (
+            "No Revit installations found. "
+            "Checked Windows Registry and common install paths.")
+    return report
+
+
 def _select_revit(installations, version=None):
     """Pick a Revit installation by version year, or the latest available."""
     if not installations:
@@ -150,40 +191,6 @@ def register_launch_tools(mcp, revit_get):
     """Register Revit launch and discovery tools with the MCP server."""
 
     @mcp.tool()
-    async def list_revit_installations(ctx: Context) -> str:
-        """Discover all Revit versions installed on this system.
-
-        Returns a list of installed Revit versions with their executable paths.
-        Use this to check what's available before calling launch_revit.
-        """
-        try:
-            installations = _find_revit_installations()
-        except Exception as e:
-            return json.dumps(
-                {"status": "error", "error": str(e)}, indent=2
-            )
-
-        if not installations:
-            return json.dumps(
-                {
-                    "status": "success",
-                    "installations": [],
-                    "message": "No Revit installations found. "
-                    "Checked Windows Registry and common install paths.",
-                },
-                indent=2,
-            )
-
-        return json.dumps(
-            {
-                "status": "success",
-                "installations": installations,
-                "count": len(installations),
-            },
-            indent=2,
-        )
-
-    @mcp.tool()
     async def launch_revit(
         ctx: Context,
         file_path: Optional[str] = None,
@@ -206,6 +213,12 @@ def register_launch_tools(mcp, revit_get):
             language: Language code (e.g. "ENU", "FRA"). Optional.
             timeout: Seconds to wait for Revit readiness (default 120).
         """
+        # Refuse before touching the disk or starting any process.
+        if not launch_allowed():
+            return json.dumps(
+                {"status": "error", "error": REMOTE_LAUNCH_REFUSED}, indent=2
+            )
+
         # Validate file path if provided
         if file_path:
             if not os.path.isfile(file_path):

@@ -9,6 +9,8 @@ from main import mcp
 
 
 def _sample(prop):
+    if prop.get("enum"):
+        return prop["enum"][0]
     return {"string": "x", "array": [], "object": {}}.get(prop.get("type"), 1)
 
 
