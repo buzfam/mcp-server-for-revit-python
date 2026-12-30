@@ -7,6 +7,7 @@ from pyrevit import forms, script
 extension_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 if extension_root not in sys.path:
     sys.path.insert(0, extension_root)
+from revit_mcp import autostart
 from revit_mcp import remote_server as server
 from revit_mcp.pairing import get_token, PairingError
 from revit_mcp.remote_token import (
@@ -26,6 +27,9 @@ REVOKE = "Revogar token"
 START = "Iniciar servidor remoto"
 STOP = "Parar servidor remoto"
 LOG = "Ver log do servidor"
+AUTO = "Automático ao abrir o Revit..."
+AUTO_UPDATE = "Atualizar sozinho"
+AUTO_START = "Iniciar o servidor remoto sozinho"
 
 
 def copy(text):
@@ -131,6 +135,36 @@ def stop():
     forms.alert("Servidor remoto parado.", title=TITLE, warn_icon=False)
 
 
+def on_off(value):
+    return u"LIGADO" if value else u"DESLIGADO"
+
+
+def automatic():
+    """Turn the startup tasks (auto-update, auto-start of the server) on or off."""
+    settings = autostart.read_settings()
+    update_on = autostart.auto_update_enabled(settings)
+    start_on = autostart.auto_start_enabled(settings, has_remote_token())
+    choice = forms.CommandSwitchWindow.show(
+        [AUTO_UPDATE, AUTO_START],
+        message=u"Ao abrir o Revit:\n- atualizar sozinho: {}\n- iniciar o servidor remoto "
+                u"sozinho: {}\n\nEscolha o que trocar.".format(on_off(update_on),
+                                                                on_off(start_on)))
+    if choice == AUTO_UPDATE:
+        autostart.write_setting("auto_update", not update_on)
+        forms.alert(u"Atualizar sozinho: {}.".format(on_off(not update_on)),
+                    title=TITLE, warn_icon=False)
+    elif choice == AUTO_START:
+        if not start_on and not forms.alert(
+                u"Ligar o servidor remoto sozinho sempre que o Revit abrir?\n\n"
+                u"Agentes em outras máquinas da rede com o token poderão ler o modelo "
+                u"e pedir alterações, que continuam passando pelo diálogo de aprovação "
+                u"aqui no Revit.", title=TITLE, ok=False, yes=True, no=True):
+            return
+        autostart.write_setting("auto_start_remote", not start_on)
+        forms.alert(u"Iniciar o servidor remoto sozinho: {}.".format(on_off(not start_on)),
+                    title=TITLE, warn_icon=False)
+
+
 def show_log():
     output = script.get_output()
     output.print_md("### Log do servidor remoto\n`{}`".format(server.log_path()))
@@ -144,6 +178,7 @@ else:
     options.append(CREATE)
 options.append(STOP if server.is_running() else START)
 options.append(LOG)
+options.append(AUTO)
 
 selected = forms.CommandSwitchWindow.show(options, message="Acesso remoto ao Revit MCP")
 try:
@@ -159,5 +194,7 @@ try:
         stop()
     elif selected == LOG:
         show_log()
+    elif selected == AUTO:
+        automatic()
 except (RemoteAccessError, PairingError, OSError, IOError) as error:
     forms.alert(str(error), title=TITLE)

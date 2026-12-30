@@ -22,6 +22,14 @@ do upstream aparecem só como "Sincronizado com upstream `<sha>`".
     devolve as instalações mesmo com o Revit fechado.
 
 ### Adicionado
+- **Atualização e servidor remoto automáticos ao abrir o Revit** (`revit_mcp/autostart.py`,
+  chamado pelo `startup.py` numa thread em segundo plano, para não atrasar a abertura):
+  a extensão se atualiza pelo git como o botão *Atualizar* e o servidor remoto liga
+  sozinho (ou reinicia se estiver numa versão anterior). O servidor só liga sozinho onde
+  o acesso remoto já foi configurado (existe token remoto) e o pareamento está ativo:
+  uma instalação nova nunca abre porta na rede por conta própria. Liga/desliga em
+  *Remoto > Automático ao abrir o Revit…*. Um lock evita dois Revits fazendo isso ao
+  mesmo tempo. Nada validado no Windows ainda (roteiro A-01 a A-09).
 - **A documentação das tools agora chega ao modelo.** Antes, a descrição pública era
   só a frase de `tools/catalog.py` e nenhum parâmetro tinha descrição: o modelo não via
   o formato dos itens (ex.: `{"start": [0, 0], "end": [5, 0]}` em metros), o fluxo do

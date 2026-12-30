@@ -160,6 +160,20 @@ Revogar, gerar novo token e parar o servidor já estão em S-18 a S-21.
 | B-13 | **Ver log do servidor**. | Janela "Log do servidor remoto" com `%LOCALAPPDATA%\RevitMCPPython\remote-server.log` e as últimas 80 linhas, incluindo "Uvicorn running". | [ ] |
 | B-14 | Com o servidor remoto ligado, **Update > Atualizar** sem versão nova. | "Já está na versão mais recente (...)". Se o servidor estava numa versão anterior, aparece também "O servidor remoto estava numa versão anterior e foi reiniciado.". | [ ] |
 
+### B1a. Automático ao abrir o Revit (atualização e servidor)
+
+| # | O que fazer | Resultado esperado | OK? |
+|---|---|---|---|
+| A-01 | Com um commit novo no `buzfam/master`, feche e abra o Revit. | O Revit abre sem demora. Em segundos aparece um aviso do Windows "Revit MCP atualizado (abc1234 → def5678)…". `revit-mcp.log`/log do pyRevit: "Revit MCP auto-updated from …". | [ ] |
+| A-02 | Sem rede (Wi-Fi desligado), abra o Revit. | Abre normalmente; o log mostra "auto-update failed, keeping this version". | [ ] |
+| A-03 | PC com token remoto já criado e servidor parado: abra o Revit. | Sem clicar em nada, em ~1 min **Remoto > Ver token** mostra "Servidor: RODANDO" e o Mac conecta pelo IP. | [ ] |
+| A-04 | Depois do A-01 (versão nova) com o servidor rodando a versão anterior. | O servidor é reiniciado sozinho com a versão nova (`remote-server.json` com o commit novo). | [ ] |
+| A-05 | Abra dois Revits ao mesmo tempo. | Só um atualiza e inicia o servidor; o outro registra "startup tasks skipped". Nenhum erro de git. | [ ] |
+| A-06 | **Remoto > Automático ao abrir o Revit… > Iniciar o servidor remoto sozinho** (desligar). Feche e abra o Revit. | O servidor não liga sozinho. Ligar de novo pede confirmação com o aviso de rede. | [ ] |
+| A-07 | Desligue **Atualizar sozinho**, publique um commit, abra o Revit. | Nada é atualizado; **Update > Atualizar** continua oferecendo a versão nova. | [ ] |
+| A-08 | PC sem token remoto (instalação nova), abra o Revit. | O servidor de rede **não** liga sozinho (nenhuma porta aberta sem alguém ter configurado o acesso remoto). | [ ] |
+| A-09 | Depois do A-01, use uma tool nova pelo agente. | Tool nova que usa rota nova só funciona depois de reabrir o Revit (ou **Update > Atualizar**, que recarrega o pyRevit). Anotar se isso incomoda. | [ ] |
+
 ### B2. Painel Conferir (sem IA)
 Com o **agente desligado**. Estes botões não usam o MCP nem o pareamento e nunca alteram o modelo.
 

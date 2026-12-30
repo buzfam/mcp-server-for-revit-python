@@ -7,6 +7,14 @@ _Última atualização: 2026-12-30_
 
 ## Estado atual
 
+- **2026-12-30: atualização e servidor remoto automáticos ao abrir o Revit** (branch
+  `feat/auto-update-autostart`, empilhada sobre o PR #1). `revit_mcp/autostart.py` roda
+  numa thread a partir do `startup.py`: atualiza pelo git e liga o servidor remoto se
+  já existe token remoto (opt-out em *Remoto > Automático ao abrir o Revit…*). **Não
+  validado no Windows**: seguir A-01 a A-09 em `docs/roteiro-de-testes.md`. Riscos:
+  `forms.toast` e o updater do pyRevit chamados de uma thread em segundo plano; código
+  do lado Revit só recarrega na próxima abertura.
+
 - **2026-12-30: documentação das tools para o modelo, eval e segurança** (branch
   `feat/tool-docs-security-eval`, não commitada na data da escrita). Ver CHANGELOG.
   - O modelo agora recebe o corpo das docstrings e a descrição de cada parâmetro
