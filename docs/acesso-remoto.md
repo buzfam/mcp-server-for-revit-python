@@ -48,6 +48,20 @@ Outras opções do menu **Remoto**:
 | Revogar token | Apaga o token; nenhum agente remoto conecta até criar outro |
 | Parar servidor remoto | Encerra o servidor em segundo plano |
 | Ver log do servidor | Últimas linhas de `%LOCALAPPDATA%\RevitMCPPython\remote-server.log` |
+| Automático ao abrir o Revit… | Liga/desliga "Atualizar sozinho" e "Iniciar o servidor remoto sozinho" |
+
+**Ao abrir o Revit, sem clicar em nada** (em segundo plano, o Revit abre na hora):
+
+1. a extensão se atualiza pelo git, como o botão *Atualizar* (avisa com uma notificação
+   do Windows; o que muda dentro do Revit vale a partir da próxima abertura);
+2. o servidor remoto liga sozinho **se o acesso remoto já foi configurado neste PC**
+   (existe um token remoto) e o pareamento está ativo. Se ele já estava rodando uma
+   versão anterior, é reiniciado com a nova. Uma instalação nova nunca abre a porta
+   sozinha.
+
+As duas coisas podem ser desligadas em *Automático ao abrir o Revit…*
+(`%LOCALAPPDATA%\RevitMCPPython\settings.json`). O `uv` precisa estar instalado: na
+primeira vez use *Iniciar servidor remoto*, que oferece instalar.
 
 O servidor roda em segundo plano (sem janela), escuta em `0.0.0.0:8000` e
 **continua rodando se o Revit fechar**; use *Parar servidor remoto* para encerrar.

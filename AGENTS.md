@@ -56,7 +56,7 @@ docstring do wrapper, e a seção `Args:` vira a descrição de cada parâmetro
 (`tools/registration.py`). Docstring é documentação para o LLM: escreva o formato
 dos itens, as unidades e o fluxo (`dry_run`, tool a chamar antes/depois).
 
-Baseline em 2026-12-30 (macOS): `1319 passed, 11 skipped`; manifest com 39 tools (com annotations).
+Baseline em 2026-12-30 (macOS): `1335 passed, 11 skipped`; manifest com 39 tools (com annotations).
 
 ## Regras obrigatórias
 

@@ -193,6 +193,24 @@ def self_update_helpers():
     assert self_update.server_is_stale({"pid": 1}, "abc")
 
 
+def autostart_helpers():
+    from revit_mcp import autostart
+    folder = tempfile.mkdtemp()
+    path = os.path.join(folder, "sub", "settings.json")
+    assert autostart.read_settings(path) == {}
+    autostart.write_setting("auto_update", False, path)
+    assert autostart.read_settings(path) == {"auto_update": False}
+    assert not autostart.auto_update_enabled(autostart.read_settings(path))
+    assert autostart.auto_start_enabled({}, True) and not autostart.auto_start_enabled({}, False)
+    assert not autostart.auto_start_enabled({"auto_start_remote": False}, True)
+    lock = os.path.join(folder, "autostart.lock")
+    assert not autostart.lock_is_fresh(lock)
+    autostart.take_lock(lock)
+    assert autostart.lock_is_fresh(lock)
+    assert autostart.server_action(True, True, False) == "restart"
+    assert autostart.server_action(False, False, True) == "start"
+
+
 def utils_unicode():
     from revit_mcp.utils import normalize_string
     assert normalize_string(u"T\u00e9rreo ") == u"T\u00e9rreo"
@@ -647,6 +665,7 @@ check("health helpers", health_helpers)
 check("body token pairing", body_token_pairing)
 check("approval helpers", approval_helpers)
 check("self_update helpers", self_update_helpers)
+check("autostart helpers", autostart_helpers)
 check("utils unicode", utils_unicode)
 check("sheet helpers", sheet_helpers)
 check("annotation/export helpers", annotation_export_helpers)

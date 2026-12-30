@@ -69,3 +69,12 @@ try:
         logger.info("Revit MCP paired automatically for this Windows user")
 except Exception as e:
     logger.error("Automatic pairing failed: %s", e)
+
+# Update the extension and start the network server on their own, on a
+# background thread so Revit opens at once (settings and opt-out: MCP > Remote).
+try:
+    from revit_mcp.autostart import run_in_background
+    from revit_mcp.remote_server import extension_root
+    run_in_background(extension_root(), logger)
+except Exception as e:
+    logger.error("Revit MCP startup tasks could not start: %s", e)
